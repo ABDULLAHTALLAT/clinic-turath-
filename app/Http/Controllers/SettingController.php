@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+
+class SettingController extends Controller
+{
+    public const KEYS = ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'currency', 'work_start', 'work_end', 'welcome_text', 'footer_note'];
+
+    public function edit()
+    {
+        return view('settings.edit');
+    }
+
+    public function update(Request $r)
+    {
+        $r->validate(['clinic_name' => 'required|string|max:120', 'clinic_email' => 'nullable|email']);
+        foreach (self::KEYS as $k) {
+            Setting::updateOrCreate(['key' => $k], ['value' => $r->input($k)]);
+        }
+        Cache::forget('clinic.settings');
+
+        return back()->with('success', 'تم حفظ الإعدادات');
+    }
+}
