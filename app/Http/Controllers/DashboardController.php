@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Appointment, ClinicNotification, InventoryItem, Invoice, Patient, Prescription, SupplyRequest};
+use App\Models\{Appointment, ClinicNotification, InventoryItem, Invoice, MedicalRecord, Patient, Prescription, SupplyRequest};
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\{Cache, DB};
 
@@ -15,7 +15,7 @@ class DashboardController extends Controller
         $stats = [
             'patients_today' => Appointment::where('date', $today)->count(),
             'upcoming'       => Appointment::where('date', '>', $today)->whereIn('status', ['pending', 'confirmed'])->count(),
-            'prescriptions'  => Prescription::where('date', $today)->count(),
+            'reports'        => MedicalRecord::where('visit_date', $today)->count(),
             'supply'         => SupplyRequest::where('status', 'pending')->count(),
             'patients'       => Patient::count(),
             'revenue'        => Invoice::where('date', '>=', today()->startOfMonth()->toDateString())->sum('paid'),
