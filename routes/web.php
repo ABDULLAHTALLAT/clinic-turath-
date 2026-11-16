@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\{AppointmentController, AuthController, DashboardController, DoctorController, InventoryController, InvoiceController, MedicalRecordController, NotificationController, PatientController, PrescriptionController, ProfileController, SearchController, SettingController, SupplyRequestController, UserController};
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', SearchController::class)->name('search');
+
+    Route::get('patients/export', [PatientController::class, 'export'])->name('patients.export');
+    Route::resource('patients', PatientController::class);
+
+    Route::resource('appointments', AppointmentController::class)->except('show');
+    Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
+
+    Route::middleware('role:doctor')->group(function () {
+        Route::resource('prescriptions', PrescriptionController::class);
+        Route::resource('records', MedicalRecordController::class);
+    });
+
+    Route::middleware('role:receptionist')->group(function () {
+        Route::post('invoices/{invoice}/pay', [InvoiceController::class, 'pay'])->name('invoices.pay');
+        Route::resource('invoices', InvoiceController::class);
+    });
+
+    Route::resource('inventory', InventoryController::class)->except('show');
+    Route::patch('inventory/{inventory}/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');
+
+    Route::get('supply', [SupplyRequestController::class, 'index'])->name('supply.index');
+    Route::post('supply', [SupplyRequestController::class, 'store'])->name('supply.store');
+    Route::patch('supply/{supply}', [SupplyRequestController::class, 'update'])->name('supply.update');
+    Route::delete('supply/{supply}', [SupplyRequestController::class, 'destroy'])->name('supply.destroy');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::delete('notifications/clear', [NotificationController::class, 'clear'])->name('notifications.clear');
+    Route::get('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('doctors', DoctorController::class)->except('show');
+        Route::resource('users', UserController::class)->except('show');
+        Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+    });
+});
