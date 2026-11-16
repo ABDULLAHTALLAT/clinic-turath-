@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+class User extends Authenticatable
+{
+    protected $guarded = [];
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return ['password' => 'hashed'];
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return $this->role === 'admin' || in_array($this->role, $roles, true);
+    }
+
+    public function getInitialAttribute(): string
+    {
+        return mb_substr($this->name, 0, 1);
+    }
+}
