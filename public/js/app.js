@@ -73,11 +73,11 @@
   if (cal) {
     const days = JSON.parse(cal.dataset.days || '{}'), url = cal.dataset.url;
     let cur = new Date(); cur.setDate(1);
-    const fmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
-    const dows = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج']; // السبت أولاً
+    const fmt = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+    const dows = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // الأحد أولاً مثل التصميم
     const pad = n => String(n).padStart(2, '0');
     function draw() {
-      const y = cur.getFullYear(), m = cur.getMonth(), first = (new Date(y, m, 1).getDay() + 1) % 7, total = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+      const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
       const t = new Date(); let h = dows.map(d => `<div class="dow">${d}</div>`).join('');
       for (let i = first - 1; i >= 0; i--) h += `<div class="day other">${prev - i}</div>`;
       for (let d = 1; d <= total; d++) {
