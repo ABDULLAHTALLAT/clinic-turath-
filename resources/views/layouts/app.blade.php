@@ -18,16 +18,16 @@
 $u = auth()->user();
 $nav = [
   ['dashboard', 'الرئيسية', 'bi-house-door-fill', 'dashboard', null],
-  ['patients.index', 'المرضى', 'bi-people-fill', 'patients*', null],
-  ['appointments.index', 'المواعيد', 'bi-calendar2-check-fill', 'appointments*', null],
-  ['prescriptions.index', 'الوصفات الطبية', 'bi-capsule-pill', 'prescriptions*', 'doctor'],
+  ['patients.index', 'المرضى', 'bi-person-heart', 'patients*', null],
+  ['appointments.index', 'المواعيد', 'bi-calendar2-week-fill', 'appointments*', null],
   ['records.index', 'التقارير الطبية', 'bi-clipboard2-pulse-fill', 'records*', 'doctor'],
+  ['prescriptions.index', 'الوصفات الطبية', 'bi-capsule-pill', 'prescriptions*', 'doctor'],
   ['invoices.index', 'الفواتير', 'bi-receipt-cutoff', 'invoices*', 'receptionist'],
   ['inventory.index', 'المخزون', 'bi-box-seam-fill', 'inventory*', null],
-  ['supply.index', 'طلب أدوات', 'bi-cart-plus-fill', 'supply*', null],
+  ['supply.index', 'طلب أدوات', 'bi-heart-pulse-fill', 'supply*', null],
   ['doctors.index', 'الأطباء', 'bi-person-badge-fill', 'doctors*', 'admin'],
-  ['notifications.index', 'الإشعارات', 'bi-bell-fill', 'notifications*', null],
   ['users.index', 'المستخدمون', 'bi-shield-lock-fill', 'users*', 'admin'],
+  ['notifications.index', 'الإشعارات', 'bi-bell-fill', 'notifications*', null],
   ['settings.edit', 'الإعدادات', 'bi-gear-fill', 'settings*', 'admin'],
 ];
 @endphp
@@ -52,24 +52,8 @@ $nav = [
     <header class="topbar">
       <button class="icon-btn menu-btn" data-toggle-nav aria-label="القائمة"><i class="bi bi-list"></i></button>
       <div class="dropdown">
-        <div class="user-chip" data-dd>
-          <span class="avatar">{{ $u->initial }}</span>
-          <div><b>{{ $u->name }}</b><small>{{ config('clinic.roles.'.$u->role) }}</small></div>
-          <i class="bi bi-chevron-down muted"></i>
-        </div>
-        <div class="menu right">
-          <a href="{{ route('profile.edit') }}"><i class="bi bi-person-circle"></i> ملفي الشخصي</a>
-          <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button></form>
-        </div>
-      </div>
-      <form class="search" action="{{ route('search') }}">
-        <i class="bi bi-search"></i>
-        <input type="search" name="q" value="{{ request('q') && request()->routeIs('search') ? request('q') : '' }}" placeholder="بحث عن مريض، طبيب، صنف...">
-      </form>
-      <button class="icon-btn" data-theme-toggle aria-label="الوضع الليلي"><i class="bi bi-moon-stars-fill"></i></button>
-      <div class="dropdown">
-        <button class="icon-btn" data-dd aria-label="الإشعارات"><i class="bi bi-bell-fill"></i>@if($notifUnread)<span class="dot">{{ $notifUnread }}</span>@endif</button>
-        <div class="menu">
+        <button class="icon-btn bell" data-dd aria-label="الإشعارات"><i class="bi bi-bell-fill"></i>@if($notifUnread)<span class="dot">{{ $notifUnread }}</span>@endif</button>
+        <div class="menu right wide">
           <div class="head"><span>الإشعارات</span>
             <form method="POST" action="{{ route('notifications.readAll') }}">@csrf<button class="sm" style="width:auto;padding:0;color:var(--primary-2)">تحديد الكل كمقروء</button></form></div>
           @forelse($notifLatest as $n)
@@ -77,6 +61,21 @@ $nav = [
               <span><b class="sm">{{ $n->title }}</b><small>{{ $n->created_at->diffForHumans() }}</small></span></a>
           @empty <div class="empty sm">لا توجد إشعارات</div> @endforelse
           <a href="{{ route('notifications.index') }}" style="justify-content:center;color:var(--primary-2);font-weight:700">عرض الكل</a>
+        </div>
+      </div>
+      <form class="search" action="{{ route('search') }}">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="{{ request('q') && request()->routeIs('search') ? request('q') : '' }}" placeholder="بحث">
+      </form>
+      <button class="icon-btn" data-theme-toggle aria-label="الوضع الليلي"><i class="bi bi-moon-stars-fill"></i></button>
+      <div class="dropdown">
+        <div class="user-chip" data-dd>
+          <b>{{ $u->name }}</b>
+          <span class="avatar">{{ $u->initial }}</span>
+        </div>
+        <div class="menu narrow">
+          <a href="{{ route('profile.edit') }}"><i class="bi bi-person-circle"></i> ملفي الشخصي <small class="muted">({{ config('clinic.roles.'.$u->role) }})</small></a>
+          <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button></form>
         </div>
       </div>
     </header>
