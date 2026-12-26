@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [SiteController::class, 'landing'])->name('home');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
 Route::get('/c/{slug}', [SiteController::class, 'show'])->name('site.show');
+Route::post('/c/{slug}/book', [SiteController::class, 'book'])->middleware('throttle:5,1')->name('site.book');
+Route::get('/t/{id}', [SiteController::class, 'template'])->name('site.template');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [SiteController::class, 'showRegister'])->name('register');

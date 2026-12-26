@@ -17,4 +17,5 @@ body{background:#f7f9fb}h1,h2{font-family:Amiri,serif;color:var(--dark)}.center{
 
 <footer id="contact" style="background:var(--dark);color:#fff;padding:40px 0"><div class="wrap"><h2>احجز موعدك</h2>
 <p>{{ $clinic['phone'] ?: 'رقم الهاتف' }}</p><p>{{ $clinic['address'] ?: 'عنوان العيادة' }}</p></div></footer>
+@include('site.widgets')
 @endsection
