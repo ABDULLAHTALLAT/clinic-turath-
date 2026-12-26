@@ -15,6 +15,11 @@
     <input name="address" placeholder="العنوان" value="{{ old('address', $site?->address) }}">
     <select name="specialty" id="sp">@foreach(config('demos.specialties') as $k => $s)<option value="{{ $k }}" @selected(old('specialty', $site?->specialty) === $k)>{{ $s['name'] }}</option>@endforeach</select>
     <select name="layout" id="ly">@foreach(config('demos.layouts') as $k => $label)<option value="{{ $k }}" @selected(old('layout', $site?->layout) === $k)>{{ $label }}</option>@endforeach @foreach($templates as $k => $t)<option value="{{ $k }}" @selected(old('layout', $site?->layout) === $k)>{{ $t['name'] }}</option>@endforeach</select>
+    <fieldset style="border:0;padding:0;margin-bottom:12px"><legend>لغات الموقع (أول لغة هي الافتراضية)</legend>
+      @foreach(['ar' => 'العربية', 'en' => 'English', 'tr' => 'Türkçe', 'fr' => 'Français'] as $code => $label)
+        <label style="margin-inline-end:16px"><input type="checkbox" name="languages[]" value="{{ $code }}" style="width:auto" @checked(in_array($code, old('languages', explode(',', $site?->languages ?? 'ar'))))> {{ $label }}</label>
+      @endforeach
+    </fieldset>
     <button class="btn">حفظ الموقع</button>
     <button type="button" class="btn" onclick="window.open(@js(array_map(fn ($t) => route('site.template', $t['id']), $templates))[ly.value] ?? '{{ url('demo') }}/'+sp.value+'/'+ly.value)">معاينة</button>
   </form>

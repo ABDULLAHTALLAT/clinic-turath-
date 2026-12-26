@@ -54,12 +54,15 @@ class SiteController extends Controller
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'phone' => 'nullable|string|max:30',
+            'languages' => 'required|array|min:1',
+            'languages.*' => 'in:ar,en,tr,fr',
             'address' => 'nullable|string|max:190',
             'specialty' => ['required', Rule::in(array_keys(config('demos.specialties')))],
             'layout' => ['required', Rule::in([...array_keys(config('demos.layouts')), ...array_keys(self::templates())])],
         ]);
         $site = ClinicSite::firstOrNew(['user_id' => $r->user()->id]);
         $site->slug ??= Str::lower(Str::random(8));
+        $data['languages'] = implode(',', $data['languages']);
         $site->fill($data)->save();
 
         return back()->with('success', 'تم حفظ موقع عيادتك');
@@ -70,10 +73,10 @@ class SiteController extends Controller
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
 
         if ($t = self::templates()[$site->layout] ?? null) {
-            return $this->page($t, $site->only('name', 'phone', 'address') + ['real' => true], $slug);
+            return $this->page($t, $site->only('name', 'phone', 'address', 'languages') + ['real' => true], $slug);
         }
 
-        return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address'), $slug);
+        return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address', 'languages'), $slug);
     }
 
     public function preview(string $specialty, string $layout)
@@ -110,6 +113,7 @@ class SiteController extends Controller
         if ($clinic['real']) {
             $html = preg_replace_callback('#<title>.*?</title>#is', fn () => '<title>'.e($clinic['name']).'</title>', $html, 1);
         }
+        $clinic['src'] = 'en';
         $widgets = view('site.widgets', compact('clinic', 'slug'))->render();
         $script = view('site.inject', compact('clinic'))->render();
         $at = strripos($html, '<footer') ?: strripos($html, '</body>') ?: strlen($html);
