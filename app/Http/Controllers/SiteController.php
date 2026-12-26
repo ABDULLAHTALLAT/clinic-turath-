@@ -10,9 +10,16 @@ use Illuminate\Validation\Rule;
 
 class SiteController extends Controller
 {
+    public static function templates(): array
+    {
+        $file = public_path('demos/manifest.json');
+
+        return is_file($file) ? array_column(json_decode(file_get_contents($file), true), null, 'id') : [];
+    }
+
     public function landing()
     {
-        return view('site.landing');
+        return view('site.landing', ['templates' => self::templates()]);
     }
 
     public function showRegister()
@@ -35,7 +42,7 @@ class SiteController extends Controller
 
     public function my(Request $r)
     {
-        return view('site.choose', ['site' => ClinicSite::where('user_id', $r->user()->id)->first()]);
+        return view('site.choose', ['site' => ClinicSite::where('user_id', $r->user()->id)->first(), 'templates' => self::templates()]);
     }
 
     public function save(Request $r)
@@ -45,7 +52,7 @@ class SiteController extends Controller
             'phone' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:190',
             'specialty' => ['required', Rule::in(array_keys(config('demos.specialties')))],
-            'layout' => ['required', Rule::in(array_keys(config('demos.layouts')))],
+            'layout' => ['required', Rule::in([...array_keys(config('demos.layouts')), ...array_keys(self::templates())])],
         ]);
         $site = ClinicSite::firstOrNew(['user_id' => $r->user()->id]);
         $site->slug ??= Str::lower(Str::random(8));
@@ -57,6 +64,10 @@ class SiteController extends Controller
     public function show(string $slug)
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
+
+        if ($t = self::templates()[$site->layout] ?? null) {
+            return view('site.frame', ['title' => $site->name, 'src' => asset($t['path'])]);
+        }
 
         return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address'));
     }

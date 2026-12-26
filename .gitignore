@@ -4,3 +4,5 @@
 /database/*.sqlite
 /storage/*.key
 .phpunit.result.cache
+
+/public/demos/

@@ -13,9 +13,9 @@
     <input name="phone" placeholder="الهاتف" value="{{ old('phone', $site?->phone) }}">
     <input name="address" placeholder="العنوان" value="{{ old('address', $site?->address) }}">
     <select name="specialty" id="sp">@foreach(config('demos.specialties') as $k => $s)<option value="{{ $k }}" @selected(old('specialty', $site?->specialty) === $k)>{{ $s['name'] }}</option>@endforeach</select>
-    <select name="layout" id="ly">@foreach(config('demos.layouts') as $k => $label)<option value="{{ $k }}" @selected(old('layout', $site?->layout) === $k)>{{ $label }}</option>@endforeach</select>
+    <select name="layout" id="ly">@foreach(config('demos.layouts') as $k => $label)<option value="{{ $k }}" @selected(old('layout', $site?->layout) === $k)>{{ $label }}</option>@endforeach @foreach($templates as $k => $t)<option value="{{ $k }}" @selected(old('layout', $site?->layout) === $k)>{{ $t['name'] }}</option>@endforeach</select>
     <button class="btn">حفظ الموقع</button>
-    <button type="button" class="btn" onclick="window.open('{{ url('demo') }}/'+sp.value+'/'+ly.value)">معاينة</button>
+    <button type="button" class="btn" onclick="window.open(@js(array_map(fn ($t) => asset($t['path']), $templates))[ly.value] ?? '{{ url('demo') }}/'+sp.value+'/'+ly.value)">معاينة</button>
   </form>
 </div>
 @endsection

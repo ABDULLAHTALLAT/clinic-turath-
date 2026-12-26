@@ -14,4 +14,13 @@
   @foreach(config('demos.layouts') as $l => $label)<a href="{{ route('site.preview', [$key, $l]) }}" style="display:block;color:#a9d8c6">{{ $label }}</a>@endforeach</div>
 @endforeach
 </div></div></section>
+@if($templates)
+<section class="wrap"><h2>قوالب الصفحة الرئيسية ({{ count($templates) }})</h2><div class="grid">
+@foreach($templates as $t)
+  <a href="{{ asset($t['path']) }}" target="_blank" style="border:1px solid #d5dde6;border-radius:10px;overflow:hidden">
+    <div style="height:200px;overflow:hidden;position:relative;direction:ltr"><iframe src="{{ asset($t['path']) }}" loading="lazy" tabindex="-1" title="{{ $t['name'] }}" style="position:absolute;left:0;top:0;width:400%;height:800px;border:0;transform:scale(.25);transform-origin:0 0;pointer-events:none"></iframe></div>
+    <p style="padding:10px;font-weight:800">{{ $t['name'] }}</p></a>
+@endforeach
+</div></section>
+@endif
 @endsection
