@@ -8,12 +8,6 @@
     <img src="{{ asset('images/turath-med-icon.png') }}" alt="" style="width:min(380px,80%);margin:auto">
   </section>
 </div>
-<section style="background:#1d2f4a;color:#fff"><div class="wrap"><h2>شوف الديموهات</h2><div class="grid">
-@foreach(config('demos.specialties') as $key => $s)
-  <div style="border-top:4px solid {{ $s['accent'] }};padding-top:12px"><h3>{{ $s['name'] }}</h3>
-  @foreach(config('demos.layouts') as $l => $label)<a href="{{ route('site.preview', [$key, $l]) }}" style="display:block;color:#a9d8c6">{{ $label }}</a>@endforeach</div>
-@endforeach
-</div></div></section>
 @if($templates)
 <section class="wrap"><h2>قوالب الصفحة الرئيسية ({{ count($templates) }})</h2><div class="grid">
 @foreach($templates as $t)
@@ -23,4 +17,11 @@
 @endforeach
 </div></section>
 @endif
+<section style="background:#1d2f4a;color:#fff"><div class="wrap"><h2>شوف الديموهات</h2><div class="grid">
+@foreach(config('demos.specialties') as $key => $s)
+  <div style="border-top:4px solid {{ $s['accent'] }};padding-top:12px"><h3>{{ $s['name'] }}</h3>
+  @foreach(config('demos.layouts') as $l => $label)<a href="{{ route('site.preview', [$key, $l]) }}" style="display:block;color:#a9d8c6">{{ $label }}</a>@endforeach</div>
+@endforeach
+</div></div></section>
+
 @endsection
