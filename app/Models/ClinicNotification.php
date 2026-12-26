@@ -10,7 +10,7 @@ class ClinicNotification extends Model
     protected $guarded = [];
     protected $casts = ['read_at' => 'datetime'];
 
-    public static function push(string $title, ?string $body = null, string $type = 'info', ?string $url = null): self
+    public static function send(string $title, ?string $body = null, string $type = 'info', ?string $url = null): self
     {
         return static::create(compact('title', 'body', 'type', 'url'));
     }

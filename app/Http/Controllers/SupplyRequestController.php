@@ -36,7 +36,7 @@ class SupplyRequestController extends Controller
         $d['item_name'] = $name;
         $d['user_id'] = $r->user()->id;
         SupplyRequest::create($d);
-        ClinicNotification::push('طلب توريد جديد', "{$name} × {$d['quantity']}", 'warning', route('supply.index'));
+        ClinicNotification::send('طلب توريد جديد', "{$name} × {$d['quantity']}", 'warning', route('supply.index'));
 
         return back()->with('success', 'تم إرسال طلب الأدوات');
     }
@@ -50,7 +50,7 @@ class SupplyRequestController extends Controller
             InventoryItem::whereKey($supply->inventory_item_id)->increment('quantity', $supply->quantity);
         }
         $supply->update($d);
-        ClinicNotification::push('تحديث طلب أدوات', "{$supply->item_name}: ".config("clinic.supply_status.{$d['status']}.0"), $d['status'] === 'rejected' ? 'danger' : 'success', route('supply.index'));
+        ClinicNotification::send('تحديث طلب أدوات', "{$supply->item_name}: ".config("clinic.supply_status.{$d['status']}.0"), $d['status'] === 'rejected' ? 'danger' : 'success', route('supply.index'));
 
         return back()->with('success', 'تم تحديث حالة الطلب');
     }

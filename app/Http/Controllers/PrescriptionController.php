@@ -30,7 +30,7 @@ class PrescriptionController extends Controller
         [$data, $items] = $this->validated($r);
         $p = Prescription::create($data);
         $p->items()->createMany($items);
-        ClinicNotification::push('وصفة طبية جديدة', 'تم إصدار وصفة للمريض '.$p->patient->name, 'info', route('prescriptions.show', $p));
+        ClinicNotification::send('وصفة طبية جديدة', 'تم إصدار وصفة للمريض '.$p->patient->name, 'info', route('prescriptions.show', $p));
 
         return redirect()->route('prescriptions.show', $p)->with('success', 'تم حفظ الوصفة الطبية');
     }

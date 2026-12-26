@@ -100,10 +100,10 @@ class DatabaseSeeder extends Seeder
         SupplyRequest::create(['inventory_item_id' => 4, 'item_name' => 'كحول طبي', 'quantity' => 10, 'status' => 'approved', 'user_id' => 3]);
 
         // ---- إشعارات ----
-        ClinicNotification::push('وصل تقرير جديد', 'تقرير طبي جديد للمريض كريم محمود', 'info', '/records');
-        ClinicNotification::push('تمت الموافقة على طلب الأدوات', 'كحول طبي × 10', 'success', '/supply');
-        ClinicNotification::push('موعد المريض بعد 30 دقيقة', 'عمار أحمد - استشارة', 'warning', '/appointments');
-        ClinicNotification::push('تم إلغاء الحجز', 'تم إلغاء موعد المريض سمر مصطفى', 'danger', '/appointments');
-        ClinicNotification::push('مخزون منخفض', 'قفازات طبية وكحول طبي أقل من الحد الأدنى', 'warning', '/inventory?low=1');
+        ClinicNotification::send('وصل تقرير جديد', 'تقرير طبي جديد للمريض كريم محمود', 'info', '/records');
+        ClinicNotification::send('تمت الموافقة على طلب الأدوات', 'كحول طبي × 10', 'success', '/supply');
+        ClinicNotification::send('موعد المريض بعد 30 دقيقة', 'عمار أحمد - استشارة', 'warning', '/appointments');
+        ClinicNotification::send('تم إلغاء الحجز', 'تم إلغاء موعد المريض سمر مصطفى', 'danger', '/appointments');
+        ClinicNotification::send('مخزون منخفض', 'قفازات طبية وكحول طبي أقل من الحد الأدنى', 'warning', '/inventory?low=1');
     }
 }

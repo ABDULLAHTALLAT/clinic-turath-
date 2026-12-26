@@ -75,7 +75,7 @@ class InvoiceController extends Controller
         $invoice->paid = min($invoice->total, $invoice->paid + $d['amount']);
         $invoice->method = $d['method'];
         $invoice->refreshStatus();
-        ClinicNotification::push('تم استلام دفعة', "فاتورة {$invoice->number} - ".money($d['amount']), 'success', route('invoices.show', $invoice));
+        ClinicNotification::send('تم استلام دفعة', "فاتورة {$invoice->number} - ".money($d['amount']), 'success', route('invoices.show', $invoice));
 
         return back()->with('success', 'تم تسجيل الدفعة');
     }

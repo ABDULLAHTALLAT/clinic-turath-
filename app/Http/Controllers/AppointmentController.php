@@ -40,7 +40,7 @@ class AppointmentController extends Controller
         $data = $this->validated($r);
         $a = Appointment::create($data);
         $a->load('patient:id,name');
-        ClinicNotification::push('موعد جديد', "تم حجز موعد للمريض {$a->patient->name} يوم ".fdate($a->date).' الساعة '.ftime($a->time), 'success', route('appointments.index', ['date' => $a->date]));
+        ClinicNotification::send('موعد جديد', "تم حجز موعد للمريض {$a->patient->name} يوم ".fdate($a->date).' الساعة '.ftime($a->time), 'success', route('appointments.index', ['date' => $a->date]));
 
         return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', 'تم حجز الموعد بنجاح');
     }
@@ -63,7 +63,7 @@ class AppointmentController extends Controller
         $appointment->update(['status' => $r->status]);
 
         if ($r->status === 'cancelled') {
-            ClinicNotification::push('تم إلغاء حجز', 'تم إلغاء موعد المريض '.$appointment->patient->name, 'danger', route('appointments.index'));
+            ClinicNotification::send('تم إلغاء حجز', 'تم إلغاء موعد المريض '.$appointment->patient->name, 'danger', route('appointments.index'));
         }
 
         return back()->with('success', 'تم تغيير حالة الموعد');
