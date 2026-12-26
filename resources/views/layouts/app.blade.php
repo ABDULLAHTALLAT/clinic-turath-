@@ -28,7 +28,7 @@ $nav = [
   ['doctors.index', 'الأطباء', 'bi-person-badge-fill', 'doctors*', 'admin'],
   ['users.index', 'المستخدمون', 'bi-shield-lock-fill', 'users*', 'admin'],
   ['notifications.index', 'الإشعارات', 'bi-bell-fill', 'notifications*', null],
-  ['site.my', 'موقع العيادة', 'bi-globe2', 'my-site*', 'admin'],
+  ['site.my', 'تصميم موقع العيادة', 'bi-globe2', 'my-site*', 'doctor'],
   ['settings.edit', 'الإعدادات', 'bi-gear-fill', 'settings*', 'admin'],
 ];
 @endphp

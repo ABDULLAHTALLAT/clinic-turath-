@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{ClinicSite, User};
+use App\Models\{Appointment, ClinicNotification, ClinicSite, Patient, User};
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,8 +18,17 @@ class SiteController extends Controller
         return is_file($file) ? array_column(json_decode(file_get_contents($file), true), null, 'id') : [];
     }
 
+    private static function clinicSite(): ?ClinicSite
+    {
+        return ClinicSite::whereIn('user_id', User::where('role', '!=', 'client')->select('id'))->latest('updated_at')->first();
+    }
+
     public function landing()
     {
+        if ($site = self::clinicSite()) {
+            return $this->show($site->slug);
+        }
+
         return view('site.landing', ['templates' => self::templates()]);
     }
 
@@ -43,6 +52,12 @@ class SiteController extends Controller
 
     public function my(Request $r)
     {
+        if ($r->user()->role !== 'client') {
+            abort_unless($r->user()->hasRole('doctor'), 403);
+
+            return view('site.manage', ['site' => self::clinicSite(), 'templates' => self::templates()]);
+        }
+
         return view('site.choose', ['site' => ClinicSite::where('user_id', $r->user()->id)->first(), 'templates' => self::templates(),
             'bookings' => DB::table('site_bookings')->join('clinic_sites', 'clinic_sites.id', '=', 'clinic_site_id')
                 ->where('user_id', $r->user()->id)->latest('site_bookings.id')->limit(50)
@@ -51,18 +66,32 @@ class SiteController extends Controller
 
     public function save(Request $r)
     {
+        if ($r->user()->role !== 'client') {
+            abort_unless($r->user()->hasRole('doctor'), 403);
+            $layout = $r->validate(['layout' => ['required', Rule::in([...array_keys(config('demos.layouts')), ...array_keys(self::templates())])]])['layout'];
+            $site = self::clinicSite() ?? new ClinicSite(['user_id' => $r->user()->id, 'slug' => Str::lower(Str::random(8))]);
+            $site->fill([
+                'layout' => $layout,
+                'specialty' => $r->input('specialty', 'dental'),
+                'name' => setting('clinic_name', config('app.name')),
+                'phone' => setting('clinic_phone'),
+                'address' => setting('clinic_address'),
+            ]);
+            abort_unless(config("demos.specialties.{$site->specialty}"), 422);
+            $site->touch();
+
+            return back()->with('success', 'تم اعتماد التصميم لموقع العيادة');
+        }
+
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'phone' => 'nullable|string|max:30',
-            'languages' => 'required|array|min:1',
-            'languages.*' => 'in:ar,en,tr,fr',
             'address' => 'nullable|string|max:190',
             'specialty' => ['required', Rule::in(array_keys(config('demos.specialties')))],
             'layout' => ['required', Rule::in([...array_keys(config('demos.layouts')), ...array_keys(self::templates())])],
         ]);
         $site = ClinicSite::firstOrNew(['user_id' => $r->user()->id]);
         $site->slug ??= Str::lower(Str::random(8));
-        $data['languages'] = implode(',', $data['languages']);
         $site->fill($data)->save();
 
         return back()->with('success', 'تم حفظ موقع عيادتك');
@@ -72,11 +101,17 @@ class SiteController extends Controller
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
 
-        if ($t = self::templates()[$site->layout] ?? null) {
-            return $this->page($t, $site->only('name', 'phone', 'address', 'languages') + ['real' => true], $slug);
+        if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
+            $site->name = setting('clinic_name', $site->name);
+            $site->phone = setting('clinic_phone', $site->phone);
+            $site->address = setting('clinic_address', $site->address);
         }
 
-        return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address', 'languages'), $slug);
+        if ($t = self::templates()[$site->layout] ?? null) {
+            return $this->page($t, $site->only('name', 'phone', 'address') + ['real' => true], $slug);
+        }
+
+        return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address'), $slug);
     }
 
     public function preview(string $specialty, string $layout)
@@ -98,9 +133,19 @@ class SiteController extends Controller
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:30',
             'date' => 'required|date|after_or_equal:today',
+            'time' => 'required|date_format:H:i',
             'note' => 'nullable|string|max:500',
         ]);
-        DB::table('site_bookings')->insert($data + ['clinic_site_id' => $site->id, 'created_at' => now(), 'updated_at' => now()]);
+        if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
+            $patient = Patient::firstWhere(['phone' => $data['phone'], 'name' => $data['name']])
+                ?? Patient::create(['code' => Patient::nextCode(), 'name' => $data['name'], 'phone' => $data['phone']]);
+            Appointment::create(['patient_id' => $patient->id, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
+            ClinicNotification::send('حجز جديد من الموقع', $data['name'].' يوم '.fdate($data['date']), 'success', route('appointments.index', ['date' => $data['date']]));
+        } else {
+            $data['note'] = trim($data['time'].' '.($data['note'] ?? ''));
+            unset($data['time']);
+            DB::table('site_bookings')->insert($data + ['clinic_site_id' => $site->id, 'created_at' => now(), 'updated_at' => now()]);
+        }
 
         return redirect()->to(route('site.show', $slug))->with('booked', true);
     }
@@ -113,7 +158,6 @@ class SiteController extends Controller
         if ($clinic['real']) {
             $html = preg_replace_callback('#<title>.*?</title>#is', fn () => '<title>'.e($clinic['name']).'</title>', $html, 1);
         }
-        $clinic['src'] = 'en';
         $widgets = view('site.widgets', compact('clinic', 'slug'))->render();
         $script = view('site.inject', compact('clinic'))->render();
         $at = strripos($html, '<footer') ?: strripos($html, '</body>') ?: strlen($html);
