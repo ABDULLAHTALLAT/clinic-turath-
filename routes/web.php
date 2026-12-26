@@ -1,16 +1,28 @@
 <?php
 
 use App\Http\Controllers\{AppointmentController, AuthController, DashboardController, DoctorController, InventoryController, InvoiceController, MedicalRecordController, NotificationController, PatientController, PrescriptionController, ProfileController, SearchController, SettingController, SupplyRequestController, UserController};
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', [SiteController::class, 'landing'])->name('home');
+Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
+Route::get('/c/{slug}', [SiteController::class, 'show'])->name('site.show');
+
 Route::middleware('guest')->group(function () {
+    Route::get('/register', [SiteController::class, 'showRegister'])->name('register');
+    Route::post('/register', [SiteController::class, 'register'])->middleware('throttle:5,1');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/my-site', [SiteController::class, 'my'])->name('site.my');
+    Route::post('/my-site', [SiteController::class, 'save'])->name('site.save');
+});
+
+Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
 
     Route::get('patients/export', [PatientController::class, 'export'])->name('patients.export');
