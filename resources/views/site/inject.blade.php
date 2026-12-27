@@ -60,18 +60,8 @@
   const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   const ready = Promise.all(ids.map(id => load('https://images.unsplash.com/photo-' + id + '?w=1200&q=70&auto=format&fit=crop')))
     .then(list => list.filter(Boolean).map(i => i.src));
-  const seen = {};
-  const isBlank = src => seen[src] ??= load(src).then(i => {
-    if (!i || i.width < 200 || i.height < 150) return false;
-    const v = document.createElement('canvas'); v.width = v.height = 40;
-    const x = v.getContext('2d'); x.drawImage(i, 0, 0, 40, 40);
-    try {
-      const d = x.getImageData(0, 0, 40, 40).data; let g = 0;
-      for (let k = 0; k < d.length; k += 4)
-        if (d[k+3] > 250 && d[k] > 55 && d[k] < 235 && Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) < 6) g++;
-      return g > 1150;
-    } catch { return false; }
-  });
+  const blanks = new Set(@js(json_decode(file_get_contents(config_path('demo_blanks.json')), true)));
+  const isBlank = async src => blanks.has(decodeURI(new URL(src, document.baseURI).pathname.split('/demos/')[1] || ''));
   let n = 0;
   const swap = async () => {
     const pics = await ready;

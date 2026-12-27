@@ -17,6 +17,7 @@
 <div id="tm-copy" style="text-align:center;padding:14px;background:#1d2f4a;color:#fff;font:600 14px sans-serif">© {{ now()->year }} Turath Med. جميع الحقوق محفوظة | Made by Turath Med</div>
 @if($wa)<a id="tm-wa" href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" aria-label="واتساب">واتساب</a>@endif
 <style>
+#preloader,.preloader,#loading-area,.loader-wrapper,#loader,.page-loader{display:none!important}
 body{overflow-x:hidden}
 #tm-book{padding:56px 16px;background:#eef6f3;color:#1d2f4a;text-align:center;font-family:inherit}
 #tm-book h2{color:var(--tm,#1d2f4a);margin:0 0 20px}

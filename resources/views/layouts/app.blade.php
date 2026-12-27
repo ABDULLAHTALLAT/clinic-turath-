@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="{{ asset('css/app.css') }}?v=1" rel="stylesheet">
+<link href="{{ asset('css/app.css') }}?v=3" rel="stylesheet">
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'</script>
 </head>
 <body>
