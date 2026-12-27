@@ -55,5 +55,47 @@
     const box = document.getElementById('tm-book');
     if (btn && box) box.style.setProperty('--tm', getComputedStyle(btn).backgroundColor);
   });
+  // صور القوالب الأصلية مربعات رمادية: نستبدلها بصور طبية، ونستخدم فقط الصور التي تُحمّل فعلاً
+  const ids = @js(array_values(array_column(config('demos.specialties'), 'image')));
+  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const ready = Promise.all(ids.map(id => load('https://images.unsplash.com/photo-' + id + '?w=1200&q=70&auto=format&fit=crop')))
+    .then(list => list.filter(Boolean).map(i => i.src));
+  const seen = {};
+  const isBlank = src => seen[src] ??= load(src).then(i => {
+    if (!i || i.width < 200 || i.height < 150) return false;
+    const v = document.createElement('canvas'); v.width = v.height = 40;
+    const x = v.getContext('2d'); x.drawImage(i, 0, 0, 40, 40);
+    try {
+      const d = x.getImageData(0, 0, 40, 40).data; let g = 0;
+      for (let k = 0; k < d.length; k += 4)
+        if (d[k+3] > 250 && d[k] > 55 && d[k] < 235 && Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) < 6) g++;
+      return g > 1150;
+    } catch { return false; }
+  });
+  let n = 0;
+  const swap = async () => {
+    const pics = await ready;
+    if (!pics.length) return;
+    document.querySelectorAll('body *').forEach(async el => {
+      if (el.closest('#tm-book')) return;
+      if (el.tagName === 'IMG') {
+        const src = el.getAttribute('data-lazyload') || el.dataset.src || el.src;
+        if (src && !pics.includes(src) && await isBlank(src)) {
+          const h = el.getBoundingClientRect().height;
+          if (h) el.style.height = h + 'px';
+          el.style.objectFit = 'cover';
+          el.removeAttribute('srcset');
+          const p = pics[n++ % pics.length];
+          el.src = p;
+          if (el.dataset.src) el.dataset.src = p;
+          if (el.hasAttribute('data-lazyload')) el.setAttribute('data-lazyload', p);
+        }
+        return;
+      }
+      const bg = getComputedStyle(el).backgroundImage, m = bg.match(/url\("?(.*?)"?\)/);
+      if (m && !pics.includes(m[1]) && await isBlank(m[1])) el.style.setProperty('background-image', bg.replace(m[0], 'url("' + pics[n++ % pics.length] + '")'), 'important');
+    });
+  };
+  addEventListener('load', () => { swap(); [2000, 6000].forEach(ms => setTimeout(swap, ms)); });
 })();
 </script>
