@@ -7,6 +7,10 @@
     <x-field name="clinic_name" label="اسم العيادة" :value="setting('clinic_name')" required />
     <x-field name="clinic_phone" label="هاتف العيادة" :value="setting('clinic_phone')" />
     <x-field name="clinic_email" label="البريد الإلكتروني" type="email" :value="setting('clinic_email')" />
+    <x-field name="clinic_whatsapp" label="واتساب (بالمفتاح الدولي)" :value="setting('clinic_whatsapp')" />
+    <x-field name="facebook" label="رابط فيسبوك" :value="setting('facebook')" />
+    <x-field name="instagram" label="رابط انستجرام" :value="setting('instagram')" />
+    <x-field name="tiktok" label="رابط تيك توك" :value="setting('tiktok')" />
     <x-field name="currency" label="العملة" :value="setting('currency', 'ج.م')" />
     <x-field name="clinic_address" label="العنوان" :value="setting('clinic_address')" span="2" />
     <x-field name="work_start" label="بداية العمل" type="time" :value="setting('work_start', '09:00')" />
