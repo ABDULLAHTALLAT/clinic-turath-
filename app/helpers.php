@@ -7,8 +7,9 @@ use Illuminate\Support\HtmlString;
 if (! function_exists('setting')) {
     function setting(string $key, $default = null)
     {
-        static $all = null;
-        $all ??= Cache::rememberForever('clinic.settings', fn () => \App\Models\Setting::pluck('value', 'key')->all());
+        static $all = [];
+        $id = clinic_id();
+        $all = $all[$id] ?? null ? $all : $all + [$id => Cache::rememberForever('clinic.settings.'.$id, fn () => \App\Models\Setting::pluck('value', 'key')->all())];
 
         return ($all[$key] ?? null) !== null && $all[$key] !== '' ? $all[$key] : $default;
     }
