@@ -23,6 +23,13 @@ class SiteController extends Controller
         return ClinicSite::whereIn('user_id', User::where('role', '!=', 'client')->select('id'))->latest('updated_at')->first();
     }
 
+    public function clinic()
+    {
+        $site = self::clinicSite();
+
+        return $site ? $this->show($site->slug) : redirect()->route('demos');
+    }
+
     public function landing()
     {
         return view('site.landing', ['templates' => self::templates()]);
