@@ -14,6 +14,7 @@ class OtpController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:8|confirmed',
+            'phone' => 'required|string|max:30',
         ]);
         $data['password'] = Hash::make($data['password']);
 
