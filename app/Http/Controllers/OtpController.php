@@ -54,7 +54,7 @@ class OtpController extends Controller
         Auth::login($user);
         $r->session()->regenerate();
 
-        return redirect()->route('site.my');
+        return redirect()->route('setup');
     }
 
     private function send(Request $r, array $data)
