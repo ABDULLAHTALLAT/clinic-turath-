@@ -14,5 +14,14 @@
 </main>
 @yield('body')
 @include('company.footer')
+<script>
+document.querySelectorAll('input[type=password]').forEach(i => {
+  const box = document.createElement('div'), eye = document.createElement('button');
+  box.style.position = 'relative'; i.before(box); box.append(i, eye);
+  eye.type = 'button'; eye.textContent = '👁'; eye.setAttribute('aria-label', 'show password');
+  eye.style.cssText = 'position:absolute;inset-inline-end:10px;top:10px;border:0;background:none;cursor:pointer;font-size:18px';
+  eye.onclick = () => { i.type = i.type === 'password' ? 'text' : 'password'; eye.style.opacity = i.type === 'text' ? .5 : 1; };
+});
+</script>
 </body>
 </html>
