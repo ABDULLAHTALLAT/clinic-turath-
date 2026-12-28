@@ -12,7 +12,7 @@
     if (/appoint|book/i.test(a.textContent)) a.setAttribute('href', '#tm-book');
   });
   // لوجو Turath Med مكان لوجو القالب، وحقوق النشر، وألوان القالب للفورم
-  const logo = @js(asset('images/turath-med.png')), light = @js(asset('images/turath-med-light.png'));
+  const logo = @js($clinic['logo'] ?? asset('images/turath-med.png')), light = @js($clinic['logo'] ?? asset('images/turath-med-light.png'));
   const rgb = v => (v.match(/[\d.]+/g) || []).map(Number);
   const isDark = el => {
     for (; el; el = el.parentElement) {
