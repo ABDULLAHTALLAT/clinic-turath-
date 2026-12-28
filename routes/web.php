@@ -4,7 +4,20 @@ use App\Http\Controllers\{AppointmentController, AuthController, DashboardContro
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [SiteController::class, 'landing'])->name('home');
+Route::middleware(\App\Http\Middleware\SiteLocale::class)->group(function () {
+    Route::view('/', 'company.home')->name('home');
+    Route::view('/services', 'company.services')->name('services');
+    Route::view('/about', 'company.about')->name('about');
+    Route::view('/contact', 'company.contact')->name('contact');
+    Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
+});
+Route::get('/lang/{locale}', function (string $locale) {
+    session(['locale' => $locale === 'en' ? 'en' : 'ar']);
+
+    return back();
+})->name('lang');
+Route::get('/demos', [SiteController::class, 'landing'])->name('demos');
+Route::get('/clinic', [SiteController::class, 'clinic'])->name('clinic');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
 Route::get('/c/{slug}', [SiteController::class, 'show'])->name('site.show');
 Route::post('/c/{slug}/book', [SiteController::class, 'book'])->middleware('throttle:5,1')->name('site.book');
