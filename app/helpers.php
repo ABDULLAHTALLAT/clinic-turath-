@@ -62,3 +62,10 @@ if (! function_exists('tx')) {
         return app()->getLocale() === 'ar' ? $ar : $en;
     }
 }
+
+if (! function_exists('clinic_id')) {
+    function clinic_id(): int
+    {
+        return app()->bound('clinic.id') ? app('clinic.id') : (int) (auth()->user()?->clinic_id ?? 1);
+    }
+}
