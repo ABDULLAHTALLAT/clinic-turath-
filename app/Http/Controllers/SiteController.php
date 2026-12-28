@@ -25,10 +25,6 @@ class SiteController extends Controller
 
     public function landing()
     {
-        if ($site = self::clinicSite()) {
-            return $this->show($site->slug);
-        }
-
         return view('site.landing', ['templates' => self::templates()]);
     }
 
