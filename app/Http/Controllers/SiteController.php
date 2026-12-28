@@ -94,7 +94,7 @@ class SiteController extends Controller
         }
 
         if ($t = self::templates()[$site->layout] ?? null) {
-            return $this->page($t, $site->only('name', 'phone', 'address') + ['real' => true], $slug);
+            return $this->page($t, $site->only('name', 'phone', 'address') + ['real' => true, 'logo' => setting('clinic_logo') ? asset(setting('clinic_logo')) : null], $slug);
         }
 
         return $this->render($site->specialty, $site->layout, $site->only('name', 'phone', 'address'), $slug);
