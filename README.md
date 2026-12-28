@@ -45,5 +45,5 @@ php artisan serve
 
 ## Turath Med website
 
-- `/` company site, `/demos` designs, `/clinic` chosen clinic design, `/contact`.
+- `/` company site, `/designs` designs, `/clinic` chosen clinic design, `/contact`.
 - Configure `MAIL_*` in `.env`, run `php artisan migrate`, then set the receiving email in the dashboard messages page.
