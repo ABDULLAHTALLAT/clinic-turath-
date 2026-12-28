@@ -20,7 +20,7 @@ class SiteController extends Controller
 
     private static function clinicSite(): ?ClinicSite
     {
-        return ClinicSite::whereIn('user_id', User::where('role', '!=', 'client')->select('id'))->latest('updated_at')->first();
+        return ClinicSite::whereIn('user_id', User::where('clinic_id', clinic_id())->select('id'))->latest('updated_at')->first();
     }
 
     public function clinic()
