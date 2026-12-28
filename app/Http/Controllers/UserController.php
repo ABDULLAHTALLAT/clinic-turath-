@@ -10,7 +10,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        return view('users.index', ['users' => User::where('role', '!=', 'client')->orderBy('id')->get()]);
+        return view('users.index', ['users' => User::where('clinic_id', clinic_id())->orderBy('id')->get()]);
     }
 
     public function create()
