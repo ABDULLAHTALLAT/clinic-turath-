@@ -128,8 +128,18 @@ class SiteController extends Controller
         if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
             $patient = Patient::firstWhere(['phone' => $data['phone'], 'name' => $data['name']])
                 ?? Patient::create(['code' => Patient::nextCode(), 'name' => $data['name'], 'phone' => $data['phone']]);
-            Appointment::create(['patient_id' => $patient->id, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
-            ClinicNotification::send('حجز جديد من الموقع', $data['name'].' يوم '.fdate($data['date']), 'success', route('appointments.index', ['date' => $data['date']]));
+            if (! $patient->email && ! empty($data['email'])) {
+                $patient->update(['email' => $data['email']]);
+            }
+            Appointment::create(['patient_id' => $patient->id, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'type' => $data['service'] ?? 'كشف', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
+            ClinicNotification::send('حجز جديد من الموقع', $data['name'].' يوم '.fdate($data['date']).' الساعة '.$data['time'], 'success', route('patients.show', $patient));
+            if (! empty($data['email'])) {
+                try {
+                    \Illuminate\Support\Facades\Mail::send('mail.booking', ['d' => $data, 'clinic' => setting('clinic_name', 'Turath Med'), 'phone' => setting('clinic_phone')], fn ($m) => $m->to($data['email'])->subject('موعدك في '.setting('clinic_name', 'Turath Med')));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         } else {
             $data['note'] = trim($data['time'].' '.($data['note'] ?? ''));
             unset($data['time']);
