@@ -27,7 +27,7 @@ class UserController extends Controller
             'role' => 'required|in:admin,doctor,receptionist',
             'password' => 'required|string|min:6',
         ]);
-        User::create($d);
+        User::create($d + ['clinic_id' => clinic_id()]);
 
         return redirect()->route('users.index')->with('success', 'تمت إضافة المستخدم');
     }
