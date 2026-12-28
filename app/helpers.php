@@ -11,7 +11,7 @@ if (! function_exists('setting')) {
         $id = clinic_id();
         $all = $all[$id] ?? null ? $all : $all + [$id => Cache::rememberForever('clinic.settings.'.$id, fn () => \App\Models\Setting::pluck('value', 'key')->all())];
 
-        return ($all[$key] ?? null) !== null && $all[$key] !== '' ? $all[$key] : $default;
+        return ($all[$id][$key] ?? null) !== null && $all[$id][$key] !== '' ? $all[$id][$key] : $default;
     }
 }
 
