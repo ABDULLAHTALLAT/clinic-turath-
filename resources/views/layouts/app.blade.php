@@ -35,7 +35,7 @@ $nav = [
 @endphp
 <div class="shell">
   <aside class="sidebar">
-    <a class="brand" href="{{ route('dashboard') }}"><img src="{{ asset('images/logo-light.png') }}" alt="TurathCode"></a>
+    <a class="brand" href="{{ route('dashboard') }}"><img src="{{ asset(setting('clinic_logo', 'images/logo-light.png')) }}" alt="{{ setting('clinic_name', 'Turath Med') }}" style="max-height:70px;object-fit:contain"></a>
     <div class="clinic-name">{{ setting('clinic_name', config('app.name')) }}</div>
     <nav class="nav">
       @foreach($nav as $n)
