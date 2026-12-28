@@ -8,6 +8,11 @@
   @if($u->hasRole('receptionist'))<a class="btn" href="{{ route('invoices.create', ['patient_id'=>$patient->id]) }}"><i class="bi bi-receipt"></i> فاتورة</a>@endif
   <a class="btn primary" href="{{ route('patients.edit', $patient) }}"><i class="bi bi-pencil-square"></i> تعديل</a></div></div>
 
+<form class="card" method="post" action="{{ route('patients.message', $patient) }}" target="_self" style="margin-bottom:16px">@csrf
+  <textarea name="message" rows="2" required placeholder="اكتب رسالة للمريض" style="width:100%"></textarea>
+  <button class="btn primary" name="channel" value="whatsapp" formtarget="_blank">واتساب</button>
+  <button class="btn" name="channel" value="email">إيميل</button>
+</form>
 <div class="grid" style="grid-template-columns:340px 1fr;align-items:start">
   <div class="stack">
     <div class="card profile-head" style="flex-direction:column;text-align:center">
