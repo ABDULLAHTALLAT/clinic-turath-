@@ -122,6 +122,8 @@ class SiteController extends Controller
             'date' => 'required|date|after_or_equal:today',
             'time' => 'required|date_format:H:i',
             'note' => 'nullable|string|max:500',
+            'email' => 'nullable|email|max:190',
+            'service' => 'nullable|string|max:50',
         ]);
         if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
             $patient = Patient::firstWhere(['phone' => $data['phone'], 'name' => $data['name']])
