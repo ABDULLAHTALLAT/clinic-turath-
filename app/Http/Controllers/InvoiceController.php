@@ -95,8 +95,8 @@ class InvoiceController extends Controller
     private function validated(Request $r): array
     {
         $d = $r->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
+            'patient_id' => ['required', \Illuminate\Validation\Rule::exists('patients', 'id')->where('clinic_id', clinic_id())],
+            'appointment_id' => ['nullable', \Illuminate\Validation\Rule::exists('appointments', 'id')->where('clinic_id', clinic_id())],
             'date' => 'required|date',
             'discount' => 'nullable|numeric|min:0',
             'paid' => 'nullable|numeric|min:0',
