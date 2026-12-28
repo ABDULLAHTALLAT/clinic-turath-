@@ -1,0 +1,12 @@
+@extends('company.layout')
+@section('title', tx('إنشاء حساب', 'Create account'))
+@section('body')
+<form class="form narrow" method="post" action="{{ route('register') }}">@csrf
+  <h2>{{ tx('إنشاء حساب', 'Create account') }}</h2>
+  <input name="name" value="{{ old('name') }}" placeholder="{{ tx('الاسم', 'Name') }}" required>
+  <input name="email" type="email" value="{{ old('email') }}" placeholder="{{ tx('البريد الإلكتروني', 'Email') }}" required>
+  <input name="password" type="password" placeholder="{{ tx('كلمة المرور', 'Password') }}" required>
+  <input name="password_confirmation" type="password" placeholder="{{ tx('تأكيد كلمة المرور', 'Confirm password') }}" required>
+  <button class="btn">{{ tx('أرسل رمز التحقق', 'Send code') }}</button>
+</form>
+@endsection
