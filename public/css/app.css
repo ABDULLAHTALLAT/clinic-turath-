@@ -321,3 +321,9 @@ html,body{overflow-x:hidden;max-width:100%}
 .dash .side{position:static;height:auto;max-height:none;align-self:start}
 .dash>div>.grid,.dash>div>.g3{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))!important}
 .dash .chart-box,.dash .card{min-width:0}.dash canvas{max-width:100%!important}
+
+/* المساحة البيضاء تملأ الصفحة */
+.shell{padding:0 250px 0 0;min-height:100vh}
+.main{margin:0;border-radius:0;min-height:100vh}
+@media(max-width:900px){.shell{padding:0}}
+@media print{.shell{padding:0}}
