@@ -27,6 +27,8 @@ class ContactController extends Controller
 
     public function inbox()
     {
+        abort_unless(clinic_id() === 1, 403);
+
         return view('company.inbox', ['items' => ContactMessage::latest()->paginate(20)]);
     }
 
