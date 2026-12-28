@@ -17,7 +17,7 @@ class SettingController extends Controller
 
     public function update(Request $r)
     {
-        $r->validate(['clinic_name' => 'required|string|max:120', 'clinic_email' => 'nullable|email']);
+        $r->validate(['clinic_name' => 'required|string|max:120', 'clinic_email' => 'nullable|email', 'facebook' => 'nullable|url:http,https', 'instagram' => 'nullable|url:http,https', 'tiktok' => 'nullable|url:http,https', 'clinic_whatsapp' => 'nullable|string|max:30']);
         foreach (self::KEYS as $k) {
             Setting::updateOrCreate(['key' => $k], ['value' => $r->input($k)]);
         }
