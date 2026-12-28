@@ -24,8 +24,14 @@ Route::post('/c/{slug}/book', [SiteController::class, 'book'])->middleware('thro
 Route::get('/t/{id}', [SiteController::class, 'template'])->name('site.template');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [SiteController::class, 'showRegister'])->name('register');
-    Route::post('/register', [SiteController::class, 'register'])->middleware('throttle:5,1');
+    Route::middleware(\App\Http\Middleware\SiteLocale::class)->group(function () {
+        $otp = \App\Http\Controllers\OtpController::class;
+        Route::view('/register', 'company.register')->name('register');
+        Route::post('/register', [$otp, 'register'])->middleware('throttle:5,1');
+        Route::get('/verify', [$otp, 'show'])->name('otp.show');
+        Route::post('/verify', [$otp, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
+        Route::post('/verify/resend', [$otp, 'resend'])->middleware('throttle:3,1')->name('otp.resend');
+    });
     Route::view('/login', 'company.login')->middleware(\App\Http\Middleware\SiteLocale::class)->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
 });
