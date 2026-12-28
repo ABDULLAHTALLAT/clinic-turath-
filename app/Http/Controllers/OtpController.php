@@ -59,7 +59,7 @@ class OtpController extends Controller
 
     private function send(Request $r, array $data)
     {
-        $code = (string) random_int(100000, 999999);
+        $code = (string) random_int(1000, 9999);
         try {
             Mail::send('mail.otp', ['code' => $code, 'name' => $data['name']], fn ($m) => $m->to($data['email'])->subject(tx('رمز التحقق - تراث ميد', 'Your Turath Med code')));
         } catch (\Throwable $e) {
