@@ -43,6 +43,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(function () {
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/inbox', [\App\Http\Controllers\ContactController::class, 'inbox'])->name('inbox');
+        Route::post('/inbox/email', [\App\Http\Controllers\ContactController::class, 'email'])->name('inbox.email');
+    });
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
 
