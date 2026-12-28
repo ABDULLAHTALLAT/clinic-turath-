@@ -52,6 +52,7 @@ Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(functi
         Route::get('/inbox', [\App\Http\Controllers\ContactController::class, 'inbox'])->name('inbox');
         Route::post('/inbox/email', [\App\Http\Controllers\ContactController::class, 'email'])->name('inbox.email');
     });
+    Route::post('/patients/{patient}/message', [\App\Http\Controllers\MessageController::class, 'send'])->middleware('throttle:10,1')->name('patients.message');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
 
