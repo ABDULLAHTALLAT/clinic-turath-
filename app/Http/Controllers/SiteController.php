@@ -18,7 +18,7 @@ class SiteController extends Controller
         return is_file($file) ? array_column(json_decode(file_get_contents($file), true), null, 'id') : [];
     }
 
-    private static function clinicSite(): ?ClinicSite
+    public static function clinicSite(): ?ClinicSite
     {
         return ClinicSite::whereIn('user_id', User::where('clinic_id', clinic_id())->select('id'))->latest('updated_at')->first();
     }

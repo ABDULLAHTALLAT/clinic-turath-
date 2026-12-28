@@ -1,6 +1,13 @@
 @extends('layouts.app')
 @section('title', 'الرئيسية')
 @section('content')
+@if(auth()->user()->hasRole('doctor'))
+  @php $mySite = \App\Http\Controllers\SiteController::clinicSite(); @endphp
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+    @if($mySite)<a class="btn primary" href="{{ route('site.show', $mySite->slug) }}" target="_blank" rel="noopener"><i class="bi bi-globe2"></i> زيارة موقعي</a>@endif
+    <a class="btn" href="{{ route('site.my') }}"><i class="bi bi-palette"></i> {{ $mySite ? 'تغيير تصميم الموقع' : 'اختيار تصميم الموقع' }}</a>
+  </div>
+@endif
 @php
   $stIcon = ['confirmed'=>['bi-check-circle','ok'],'waiting'=>['bi-clock','wait'],'cancelled'=>['bi-x-circle','no'],'no_show'=>['bi-x-circle','no'],'pending'=>['bi-hourglass-split','pend'],'completed'=>['bi-check-circle-fill','done']];
   $ntIcon = ['success'=>'bi-check-lg','warning'=>'bi-clock-fill','danger'=>'bi-x-lg'];
@@ -12,7 +19,7 @@
         <h2>{{ setting('welcome_text', 'قيادتك تبدأ من هنا... والعناية تبدأ بك') }}</h2>
         <p>كل أداة بين إيديك، وكل معلومة في مكانها... علشان تركز على اللي يهم: صحة المريض و مع كل زيارة، بتصنع فرق حقيقي. وده خطوتك الأولى ليوم منظم، رايق، ومليان ثقة.</p>
       </div>
-      <img class="hero-svg" src="{{ asset('images/team.png') }}" alt="" style="height:190px;width:auto;object-fit:contain">
+      <img class="hero-svg" src="{{ asset('images/team.png') }}?v=2" alt="" style="height:190px;width:auto;object-fit:contain">
     </section>
 
     <div class="grid g4">
