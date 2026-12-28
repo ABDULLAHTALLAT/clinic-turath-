@@ -9,7 +9,7 @@
   <a class="btn primary" href="{{ route('patients.edit', $patient) }}"><i class="bi bi-pencil-square"></i> تعديل</a></div></div>
 
 <form class="card" method="post" action="{{ route('patients.message', $patient) }}" target="_self" style="margin-bottom:16px">@csrf
-  <textarea name="message" rows="2" required placeholder="اكتب رسالة للمريض" style="width:100%"></textarea>
+  <textarea name="message" rows="2" required placeholder="اكتب رسالة للمريض" style="width:100%">@php $next = $patient->appointments()->where('date', '>=', today()->toDateString())->orderBy('date')->first(); @endphp{{ $next ? 'أهلاً '.$patient->name.'، موعدك في '.setting('clinic_name').' يوم '.$next->date.' الساعة '.substr((string) $next->time, 0, 5) : '' }}</textarea>
   <button class="btn primary" name="channel" value="whatsapp" formtarget="_blank">واتساب</button>
   <button class="btn" name="channel" value="email">إيميل</button>
 </form>
