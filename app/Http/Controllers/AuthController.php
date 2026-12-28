@@ -19,9 +19,7 @@ class AuthController extends Controller
         if (Auth::attempt($c, $r->boolean('remember'))) {
             $r->session()->regenerate();
 
-            return Auth::user()->role === 'client'
-                ? redirect()->route('site.my')
-                : redirect()->intended('/dashboard');
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors(['email' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة'])->onlyInput('email');
