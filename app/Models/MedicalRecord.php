@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class MedicalRecord extends Model
 {
+    use \App\Models\Concerns\BelongsToClinic;
+
     protected $guarded = [];
 
     public function patient() { return $this->belongsTo(Patient::class); }
