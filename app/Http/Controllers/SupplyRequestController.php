@@ -20,7 +20,7 @@ class SupplyRequestController extends Controller
     public function store(Request $r)
     {
         $d = $r->validate([
-            'inventory_item_id' => 'nullable|exists:inventory_items,id',
+            'inventory_item_id' => ['nullable', \Illuminate\Validation\Rule::exists('inventory_items', 'id')->where('clinic_id', clinic_id())],
             'item_name' => 'nullable|string|max:150',
             'quantity' => 'required|integer|min:1',
             'notes' => 'nullable|string',
