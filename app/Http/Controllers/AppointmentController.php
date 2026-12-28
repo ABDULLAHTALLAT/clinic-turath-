@@ -87,8 +87,8 @@ class AppointmentController extends Controller
     private function validated(Request $r, ?Appointment $current = null): array
     {
         $d = $r->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
+            'patient_id' => ['required', \Illuminate\Validation\Rule::exists('patients', 'id')->where('clinic_id', clinic_id())],
+            'doctor_id' => ['required', \Illuminate\Validation\Rule::exists('doctors', 'id')->where('clinic_id', clinic_id())],
             'date' => 'required|date',
             'time' => 'required',
             'type' => 'required|string|max:50',
