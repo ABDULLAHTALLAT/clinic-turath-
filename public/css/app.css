@@ -316,3 +316,8 @@ html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:1350px){.dash{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.shell{padding:0}.sidebar{height:auto}.side{grid-template-columns:minmax(0,1fr)}}
 @media print{.shell{padding:0}}
+
+/* العمود الجانبي لا يركب فوق الرسوم */
+.dash .side{position:static;height:auto;max-height:none;align-self:start}
+.dash>div>.grid,.dash>div>.g3{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))!important}
+.dash .chart-box,.dash .card{min-width:0}.dash canvas{max-width:100%!important}
