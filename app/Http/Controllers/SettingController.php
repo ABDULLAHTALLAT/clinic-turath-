@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SettingController extends Controller
 {
-    public const KEYS = ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'currency', 'work_start', 'work_end', 'welcome_text', 'footer_note'];
+    public const KEYS = ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'currency', 'work_start', 'work_end', 'welcome_text', 'footer_note', 'clinic_whatsapp', 'facebook', 'instagram', 'tiktok'];
 
     public function edit()
     {
