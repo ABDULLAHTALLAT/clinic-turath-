@@ -89,3 +89,5 @@ Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(functi
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });
 });
+
+Route::bind('user', fn ($id) => \App\Models\User::where('clinic_id', clinic_id())->findOrFail($id));
