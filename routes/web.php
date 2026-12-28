@@ -16,7 +16,7 @@ Route::get('/lang/{locale}', function (string $locale) {
 
     return back();
 })->name('lang');
-Route::get('/demos', [SiteController::class, 'landing'])->name('demos');
+Route::get('/designs', [SiteController::class, 'landing'])->name('demos');
 Route::get('/clinic', [SiteController::class, 'clinic'])->name('clinic');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
 Route::get('/c/{slug}', [SiteController::class, 'show'])->name('site.show');
