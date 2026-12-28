@@ -67,8 +67,8 @@ class MedicalRecordController extends Controller
     private function validated(Request $r): array
     {
         return $r->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
+            'patient_id' => ['required', \Illuminate\Validation\Rule::exists('patients', 'id')->where('clinic_id', clinic_id())],
+            'doctor_id' => ['required', \Illuminate\Validation\Rule::exists('doctors', 'id')->where('clinic_id', clinic_id())],
             'visit_date' => 'required|date',
             'complaint' => 'nullable|string',
             'diagnosis' => 'nullable|string',
