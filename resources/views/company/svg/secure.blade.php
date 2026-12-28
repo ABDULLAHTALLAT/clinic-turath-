@@ -1,0 +1,1 @@
+<svg viewBox="0 0 80 80" class="" fill="none" stroke="#1d2f4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 8l28 10v20c0 18-12 28-28 34C24 66 12 56 12 38V18z" fill="#dff3ea"/><path d="M28 40l8 8 16-16"/></svg>
