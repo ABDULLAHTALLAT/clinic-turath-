@@ -9,7 +9,13 @@ class StaffOnly
 {
     public function handle(Request $request, Closure $next)
     {
-        // حسابات الموقع العام لا تدخل لوحة الإدارة أبداً (بيانات المرضى)
-        return $request->user()->role === 'client' ? redirect()->route('site.my') : $next($request);
+        if (clinic_id() !== 1 && ! setting('clinic_name')) {
+            return redirect()->route('setup');
+        }
+        if ($spec = config('demos.specialties.'.setting('clinic_specialty'))) {
+            config(['clinic.types' => ['كشف', 'استشارة', 'متابعة', ...$spec['services']]]);
+        }
+
+        return $next($request);
     }
 }
