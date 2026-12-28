@@ -42,6 +42,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/my-site', [SiteController::class, 'save'])->name('site.save');
 });
 
+Route::middleware(['auth', \App\Http\Middleware\SiteLocale::class])->group(function () {
+    Route::get('/setup', [\App\Http\Controllers\SetupController::class, 'show'])->name('setup');
+    Route::post('/setup', [\App\Http\Controllers\SetupController::class, 'save'])->name('setup.save');
+});
+
 Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/inbox', [\App\Http\Controllers\ContactController::class, 'inbox'])->name('inbox');
