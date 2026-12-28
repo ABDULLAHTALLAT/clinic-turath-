@@ -16,7 +16,7 @@ class Invoice extends Model
 
     public static function nextNumber(): string
     {
-        return 'INV-'.date('y').'-'.str_pad((string) (static::max('id') + 1), 5, '0', STR_PAD_LEFT);
+        return 'INV-'.date('y').'-'.str_pad((string) (static::withoutGlobalScopes()->max('id') + 1), 5, '0', STR_PAD_LEFT);
     }
 
     public function refreshStatus(): void
