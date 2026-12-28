@@ -21,7 +21,7 @@ class SettingController extends Controller
         foreach (self::KEYS as $k) {
             Setting::updateOrCreate(['key' => $k], ['value' => $r->input($k)]);
         }
-        Cache::forget('clinic.settings');
+        Cache::forget('clinic.settings.'.clinic_id());
 
         return back()->with('success', 'تم حفظ الإعدادات');
     }
