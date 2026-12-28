@@ -77,9 +77,9 @@ class PrescriptionController extends Controller
     private function validated(Request $r): array
     {
         $d = $r->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'medical_record_id' => 'nullable|exists:medical_records,id',
+            'patient_id' => ['required', \Illuminate\Validation\Rule::exists('patients', 'id')->where('clinic_id', clinic_id())],
+            'doctor_id' => ['required', \Illuminate\Validation\Rule::exists('doctors', 'id')->where('clinic_id', clinic_id())],
+            'medical_record_id' => ['nullable', \Illuminate\Validation\Rule::exists('medical_records', 'id')->where('clinic_id', clinic_id())],
             'date' => 'required|date',
             'diagnosis' => 'nullable|string',
             'notes' => 'nullable|string',
