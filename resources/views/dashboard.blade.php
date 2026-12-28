@@ -12,14 +12,7 @@
         <h2>{{ setting('welcome_text', 'قيادتك تبدأ من هنا... والعناية تبدأ بك') }}</h2>
         <p>كل أداة بين إيديك، وكل معلومة في مكانها... علشان تركز على اللي يهم: صحة المريض و مع كل زيارة، بتصنع فرق حقيقي. وده خطوتك الأولى ليوم منظم، رايق، ومليان ثقة.</p>
       </div>
-      <svg class="hero-svg" viewBox="0 0 320 170" aria-hidden="true">
-        <circle cx="160" cy="100" r="74" fill="#eef0f8"/>
-        <path d="M182 14c-6-9-18-4-16 6 2 8 16 16 16 16s14-8 16-16c2-10-10-15-16-6z" fill="#3f4ca3" transform="translate(-6 -2)"/>
-        <path d="M118 36h8M122 32v8" stroke="#3f4ca3" stroke-width="2.5" stroke-linecap="round"/>
-        <g transform="translate(30 34)"><path d="M6 136v-46c0-20 14-30 30-30s30 10 30 30v46z" fill="#fff" stroke="#d5d9ec"/><path d="M24 62l12 30 12-30z" fill="#3f4ca3"/><circle cx="36" cy="38" r="16" fill="#f2c9a5"/><path d="M18 42c-5-26 8-34 18-34s24 8 18 36c-2-16-9-20-18-20s-14 6-18 18z" fill="#2b2230"/><rect x="-4" y="78" width="26" height="34" rx="3" fill="#e9ecf8" stroke="#c9cee6" transform="rotate(-10 9 95)"/></g>
-        <g transform="translate(116 22)"><path d="M4 148v-52c0-22 16-34 34-34s34 12 34 34v52z" fill="#fff" stroke="#d5d9ec"/><path d="M26 66l12 32 12-32z" fill="#dfe3f3"/><path d="M28 70c0 22 10 26 10 26s10-4 10-26" fill="none" stroke="#3f4ca3" stroke-width="3"/><circle cx="38" cy="40" r="17" fill="#8d5a3b"/><path d="M21 38c0-16 8-22 17-22s17 6 17 22c-4-8-10-10-17-10s-13 2-17 10z" fill="#1c1517"/></g>
-        <g transform="translate(206 30)"><path d="M4 140v-48c0-20 14-30 30-30s30 10 30 30v48z" fill="#3b6fd1"/><path d="M24 64l10 12 10-12z" fill="#2c57ab"/><circle cx="34" cy="38" r="16" fill="#f0c8a0"/><path d="M18 36c0-14 7-22 16-22s16 8 16 22c-4-7-9-9-16-9s-12 2-16 9z" fill="#3a2a22"/><rect x="40" y="86" width="34" height="26" rx="3" fill="#2a2f45"/></g>
-      </svg>
+      <img class="hero-svg" src="{{ asset('images/team.png') }}" alt="" style="height:190px;width:auto;object-fit:contain">
     </section>
 
     <div class="grid g4">
