@@ -11,6 +11,7 @@ class ContactController extends Controller
 {
     public function send(Request $r)
     {
+        app()->instance('clinic.id', 1);
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email',
