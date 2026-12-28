@@ -55,3 +55,10 @@ if (! function_exists('status_class')) {
         return config("clinic.status.$key.1", 'muted');
     }
 }
+
+if (! function_exists('tx')) {
+    function tx(string $ar, string $en): string
+    {
+        return app()->getLocale() === 'ar' ? $ar : $en;
+    }
+}
