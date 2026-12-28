@@ -30,6 +30,6 @@ class Patient extends Model
 
     public static function nextCode(): string
     {
-        return 'P-'.str_pad((string) (static::max('id') + 1), 4, '0', STR_PAD_LEFT);
+        return 'P-'.str_pad((string) (static::withoutGlobalScopes()->max('id') + 1), 4, '0', STR_PAD_LEFT);
     }
 }
