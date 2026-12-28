@@ -32,10 +32,10 @@ class DashboardController extends Controller
                 ->groupBy(fn ($i) => substr($i->date, 0, 7))->map->sum('paid');
 
             $days = collect(range(6, 0))->map(fn ($i) => today()->subDays($i));
-            $perDay = DB::table('appointments')->where('date', '>=', $days->first()->toDateString())
+            $perDay = DB::table('appointments')->where('clinic_id', clinic_id())->where('date', '>=', $days->first()->toDateString())
                 ->selectRaw('date, count(*) c')->groupBy('date')->pluck('c', 'date');
 
-            $status = DB::table('appointments')
+            $status = DB::table('appointments')->where('clinic_id', clinic_id())
                 ->whereBetween('date', [today()->startOfMonth()->toDateString(), today()->endOfMonth()->toDateString()])
                 ->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
 
@@ -49,7 +49,7 @@ class DashboardController extends Controller
             ];
         });
 
-        $calendarDays = DB::table('appointments')
+        $calendarDays = DB::table('appointments')->where('clinic_id', clinic_id())
             ->whereBetween('date', [today()->subMonths(2)->startOfMonth()->toDateString(), today()->addMonths(4)->endOfMonth()->toDateString()])
             ->selectRaw('date, count(*) c')->groupBy('date')->pluck('c', 'date');
 
