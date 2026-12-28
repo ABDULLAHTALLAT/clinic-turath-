@@ -35,24 +35,6 @@ class SiteController extends Controller
         return view('site.landing', ['templates' => self::templates()]);
     }
 
-    public function showRegister()
-    {
-        return view('site.register');
-    }
-
-    public function register(Request $r)
-    {
-        $data = $r->validate([
-            'name' => 'required|string|max:100',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:8|confirmed',
-        ]);
-        Auth::login(User::create($data + ['role' => 'client']));
-        $r->session()->regenerate();
-
-        return redirect()->route('site.my');
-    }
-
     public function my(Request $r)
     {
         if ($r->user()->role !== 'client') {
