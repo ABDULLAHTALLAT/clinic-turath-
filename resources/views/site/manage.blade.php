@@ -2,7 +2,7 @@
 @section('title', 'تصميم موقع العيادة')
 @section('content')
 <h2>اختر تصميم موقع عيادتك</h2>
-@if($site)<p>التصميم الحالي منشور على <a href="{{ url('/clinic') }}" target="_blank">{{ url('/clinic') }}</a></p>@endif
+@if($site)<p>التصميم الحالي منشور على <a href="{{ $site ? route('site.show', $site->slug) : '' }}" target="_blank">{{ $site ? route('site.show', $site->slug) : '' }}</a></p>@endif
 @if(!$templates)<p>قوالب الديمو غير مركبة. شغّل: <code dir="ltr">php artisan demos:install</code></p>@endif
 @php
   $all = array_map(fn ($t) => [$t['id'], $t['name'], route('site.template', $t['id'])], array_values($templates));
