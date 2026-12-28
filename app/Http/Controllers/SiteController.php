@@ -85,6 +85,7 @@ class SiteController extends Controller
     public function show(string $slug)
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
+        app()->instance('clinic.id', (int) User::findOrFail($site->user_id)->clinic_id);
 
         if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
             $site->name = setting('clinic_name', $site->name);
@@ -114,6 +115,7 @@ class SiteController extends Controller
     public function book(Request $r, string $slug)
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
+        app()->instance('clinic.id', (int) User::findOrFail($site->user_id)->clinic_id);
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:30',
