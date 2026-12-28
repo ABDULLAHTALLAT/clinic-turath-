@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ClinicNotification extends Model
 {
+    use \App\Models\Concerns\BelongsToClinic;
+
     protected $table = 'clinic_notifications';
     protected $guarded = [];
     protected $casts = ['read_at' => 'datetime'];
