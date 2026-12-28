@@ -150,6 +150,8 @@ class SiteController extends Controller
             DB::table('site_bookings')->insert($data + ['clinic_site_id' => $site->id, 'created_at' => now(), 'updated_at' => now()]);
         }
 
+        \App\Support\FormMailer::send('طلب حجز جديد', ['name' => $r->name, 'phone' => $r->phone, 'date' => $r->date, 'time' => $r->time, 'note' => $r->note]);
+
         return redirect()->to(route('site.show', $slug))->with('booked', true);
     }
 
