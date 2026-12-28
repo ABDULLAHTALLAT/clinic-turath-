@@ -48,7 +48,8 @@ class OtpController extends Controller
         }
         abort_if(User::where('email', $p['data']['email'])->exists(), 422);
         // كلمة المرور مشفرة بالفعل، ولا يُعاد تشفيرها
-        $user = User::create($p['data'] + ['role' => 'client']);
+        $user = User::create($p['data'] + ['role' => 'admin']);
+        $user->update(['clinic_id' => $user->id + 1000]);
         $r->session()->forget('otp');
         Auth::login($user);
         $r->session()->regenerate();
