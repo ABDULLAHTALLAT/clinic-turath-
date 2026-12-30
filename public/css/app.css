@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Cairo',system-ui,sans-serif;background:var(--outer);background-attachment:fixed;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--outer);background-attachment:fixed;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -347,3 +347,7 @@ html,body{overflow-x:hidden;max-width:100%}
 [dir=ltr] .shell{padding:0 0 0 250px}
 [dir=ltr] .nav a.active{margin-right:12px}
 @media(max-width:900px){[dir=ltr] .shell{padding:0}[dir=ltr] .sidebar{transform:translateX(-105%)}[dir=ltr] .nav-open .sidebar{transform:none}}
+
+/* no italic anywhere */
+*{font-style:normal!important}
+

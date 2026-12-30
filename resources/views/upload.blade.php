@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>{{ t('رفع التحاليل والأشعة') }}</title>
-<link href="{{ asset('css/app.css') }}?v=8" rel="stylesheet">
+<link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
 </head>
 <body style="padding:16px">
 <div class="card" style="max-width:520px;margin:20px auto">

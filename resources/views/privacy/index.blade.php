@@ -13,7 +13,7 @@
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ dir_attr() }}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ t('سياسة الخصوصية') }}</title><link href="{{ asset('css/app.css') }}?v=8" rel="stylesheet"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ t('سياسة الخصوصية') }}</title><link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet"></head>
 <body style="padding:16px">
 <div class="card" style="max-width:760px;margin:20px auto;line-height:1.9">
   <x-languages />
