@@ -16,11 +16,11 @@ class PasswordController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withErrors(['email' => 'تعذر إرسال البريد، حاول لاحقاً.']);
+            return back()->withErrors(['email' => t('تعذر إرسال البريد، حاول لاحقاً.')]);
         }
 
         // نفس الرسالة سواء كان البريد مسجلاً أم لا
-        return back()->with('success', 'لو البريد مسجل عندنا ستصلك رسالة بها رابط تغيير كلمة المرور.');
+        return back()->with('success', t('لو البريد مسجل عندنا ستصلك رسالة بها رابط تغيير كلمة المرور.'));
     }
 
     public function edit(Request $r, string $token)
@@ -36,7 +36,7 @@ class PasswordController extends Controller
         });
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('success', 'تم تغيير كلمة المرور، سجّل دخولك الآن.')
-            : back()->withErrors(['email' => 'الرابط غير صالح أو انتهت صلاحيته، اطلب رابطاً جديداً.']);
+            ? redirect()->route('login')->with('success', t('تم تغيير كلمة المرور، سجّل دخولك الآن.'))
+            : back()->withErrors(['email' => t('الرابط غير صالح أو انتهت صلاحيته، اطلب رابطاً جديداً.')]);
     }
 }

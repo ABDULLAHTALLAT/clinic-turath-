@@ -329,3 +329,21 @@ html,body{overflow-x:hidden;max-width:100%}
 @media print{.shell{padding:0}}
 .dash>div>.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.dash>div>.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* left-to-right languages */
+[dir=ltr] .sidebar{right:auto;left:0}
+[dir=ltr] .nav{margin-right:0;margin-left:12px}
+[dir=ltr] .nav a.active{border-radius:28px;margin-right:12px}
+[dir=ltr] .nav a.active::before,[dir=ltr] .nav a.active::after{display:none}
+[dir=ltr] .nav .count{margin-right:0;margin-left:auto}
+[dir=ltr] .search i{right:auto;left:18px}
+[dir=ltr] .search input{padding-left:44px}
+[dir=ltr] th,[dir=ltr] .menu a,[dir=ltr] .menu button,[dir=ltr] .stat.mini{text-align:left}
+[dir=ltr] .menu.wide{left:auto;right:0}
+[dir=ltr] .total-box{margin-right:0;margin-left:auto}
+[dir=ltr] .n-row.unread{border-right:0;border-left:4px solid var(--primary-2)}
+[dir=ltr] .input-ico i.l{right:auto;left:16px}
+[dir=ltr] .input-ico .eye{left:auto;right:10px}
+[dir=ltr] .shell{padding:0 0 0 250px}
+[dir=ltr] .nav a.active{margin-right:12px}
+@media(max-width:900px){[dir=ltr] .shell{padding:0}[dir=ltr] .sidebar{transform:translateX(-105%)}[dir=ltr] .nav-open .sidebar{transform:none}}

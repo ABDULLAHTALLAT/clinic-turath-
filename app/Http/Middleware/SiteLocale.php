@@ -9,7 +9,8 @@ class SiteLocale
 {
     public function handle(Request $request, Closure $next)
     {
-        app()->setLocale($request->session()->get('locale', 'ar'));
+        $locale = $request->session()->get('locale', $request->user()?->locale ?? 'ar');
+        app()->setLocale(array_key_exists($locale, config('languages')) ? $locale : 'ar');
 
         return $next($request);
     }

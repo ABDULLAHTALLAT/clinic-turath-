@@ -30,7 +30,7 @@ class AppointmentController extends Controller
 
     public function create(Request $r)
     {
-        $a = new Appointment(['date' => $r->date ?: today()->toDateString(), 'status' => 'confirmed', 'type' => 'كشف', 'patient_id' => $r->patient_id]);
+        $a = new Appointment(['date' => $r->date ?: today()->toDateString(), 'status' => 'confirmed', 'type' => t('كشف'), 'patient_id' => $r->patient_id]);
 
         return view('appointments.form', ['appointment' => $a] + $this->lists());
     }
@@ -40,9 +40,9 @@ class AppointmentController extends Controller
         $data = $this->validated($r);
         $a = Appointment::create($data);
         $a->load('patient:id,name');
-        ClinicNotification::send('موعد جديد', "تم حجز موعد للمريض {$a->patient->name} يوم ".fdate($a->date).' الساعة '.ftime($a->time), 'success', route('appointments.index', ['date' => $a->date]));
+        ClinicNotification::send(t('موعد جديد'), t('تم حجز موعد للمريض :name يوم :date الساعة :time', ['name' => $a->patient->name, 'date' => fdate($a->date), 'time' => ftime($a->time)]), 'success', route('appointments.index', ['date' => $a->date]));
 
-        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', 'تم حجز الموعد بنجاح');
+        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', t('تم حجز الموعد بنجاح'));
     }
 
     public function edit(Appointment $appointment)
@@ -52,9 +52,11 @@ class AppointmentController extends Controller
 
     public function update(Request $r, Appointment $appointment)
     {
-        $appointment->update($this->validated($r, $appointment));
+        $data = $this->validated($r, $appointment);
+        $data['time'] = substr($data['time'], 0, 5);
+        $appointment->update($data);
 
-        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', 'تم تحديث الموعد');
+        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', t('تم تحديث الموعد'));
     }
 
     public function status(Request $r, Appointment $appointment)
@@ -63,17 +65,17 @@ class AppointmentController extends Controller
         $appointment->update(['status' => $r->status]);
 
         if ($r->status === 'cancelled') {
-            ClinicNotification::send('تم إلغاء حجز', 'تم إلغاء موعد المريض '.$appointment->patient->name, 'danger', route('appointments.index'));
+            ClinicNotification::send(t('تم إلغاء حجز'), t('تم إلغاء موعد المريض ').$appointment->patient->name, 'danger', route('appointments.index'));
         }
 
-        return back()->with('success', 'تم تغيير حالة الموعد');
+        return back()->with('success', t('تم تغيير حالة الموعد'));
     }
 
     public function destroy(Appointment $appointment)
     {
         $appointment->delete();
 
-        return back()->with('success', 'تم حذف الموعد');
+        return back()->with('success', t('تم حذف الموعد'));
     }
 
     private function lists(): array
@@ -100,7 +102,7 @@ class AppointmentController extends Controller
         $busy = Appointment::where('doctor_id', $d['doctor_id'])->where('date', $d['date'])->where('time', $d['time'])
             ->whereNotIn('status', ['cancelled', 'no_show'])->when($current, fn ($q) => $q->where('id', '!=', $current->id))->exists();
         if ($busy) {
-            throw ValidationException::withMessages(['time' => 'هذا الطبيب لديه موعد آخر في نفس الوقت']);
+            throw ValidationException::withMessages(['time' => t('هذا الطبيب لديه موعد آخر في نفس الوقت')]);
         }
 
         $d['fee'] = $d['fee'] ?? Doctor::find($d['doctor_id'])->fee;

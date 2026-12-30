@@ -7,3 +7,5 @@
 
 /public/demos/
 /public/uploads/
+/storage/app/patient_files/
+/storage/logs/*.log

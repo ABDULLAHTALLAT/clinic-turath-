@@ -26,12 +26,12 @@ class ProfileController extends Controller
 
         if ($d['password'] ?? null) {
             if (! Hash::check($d['current_password'], $u->password)) {
-                return back()->withErrors(['current_password' => 'كلمة المرور الحالية غير صحيحة']);
+                return back()->withErrors(['current_password' => t('كلمة المرور الحالية غير صحيحة')]);
             }
             $u->password = $d['password'];
         }
         $u->fill(['name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'] ?? null])->save();
 
-        return back()->with('success', 'تم تحديث ملفك الشخصي');
+        return back()->with('success', t('تم تحديث ملفك الشخصي'));
     }
 }

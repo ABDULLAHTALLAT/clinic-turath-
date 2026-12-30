@@ -29,7 +29,7 @@ class UserController extends Controller
         ]);
         User::create($d + ['clinic_id' => clinic_id()]);
 
-        return redirect()->route('users.index')->with('success', 'تمت إضافة المستخدم');
+        return redirect()->route('users.index')->with('success', t('تمت إضافة المستخدم'));
     }
 
     public function edit(User $user)
@@ -51,16 +51,16 @@ class UserController extends Controller
         }
         $user->update($d);
 
-        return redirect()->route('users.index')->with('success', 'تم تحديث المستخدم');
+        return redirect()->route('users.index')->with('success', t('تم تحديث المستخدم'));
     }
 
     public function destroy(Request $r, User $user)
     {
         if ($user->id === $r->user()->id) {
-            return back()->with('error', 'لا يمكنك حذف حسابك الحالي');
+            return back()->with('error', t('لا يمكنك حذف حسابك الحالي'));
         }
         $user->delete();
 
-        return back()->with('success', 'تم حذف المستخدم');
+        return back()->with('success', t('تم حذف المستخدم'));
     }
 }

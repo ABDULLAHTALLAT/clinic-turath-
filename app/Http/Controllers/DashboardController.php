@@ -26,7 +26,7 @@ class DashboardController extends Controller
         $todayAppointments = Appointment::with(['patient:id,name,code', 'doctor:id,name'])
             ->where('date', $today)->orderBy('time')->get();
 
-        $charts = Cache::remember('dash.charts.'.clinic_id(), 120, function () {
+        $charts = Cache::remember('dash.charts.'.clinic_id().'.'.app()->getLocale(), 120, function () {
             $months = collect(range(5, 0))->map(fn ($i) => today()->startOfMonth()->subMonths($i));
             $paid = Invoice::where('date', '>=', $months->first()->toDateString())->get(['date', 'paid'])
                 ->groupBy(fn ($i) => substr($i->date, 0, 7))->map->sum('paid');
@@ -40,11 +40,11 @@ class DashboardController extends Controller
                 ->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
 
             return [
-                'revenue' => ['labels' => $months->map(fn ($m) => $m->locale('ar')->translatedFormat('F'))->all(),
+                'revenue' => ['labels' => $months->map(fn ($m) => $m->locale(app()->getLocale())->translatedFormat('F'))->all(),
                               'data' => $months->map(fn ($m) => (float) ($paid[$m->format('Y-m')] ?? 0))->all()],
-                'days'    => ['labels' => $days->map(fn ($d) => $d->locale('ar')->translatedFormat('D'))->all(),
+                'days'    => ['labels' => $days->map(fn ($d) => $d->locale(app()->getLocale())->translatedFormat('D'))->all(),
                               'data' => $days->map(fn ($d) => (int) ($perDay[$d->toDateString()] ?? 0))->all()],
-                'status'  => ['labels' => collect($status)->keys()->map(fn ($k) => config("clinic.status.$k.0", $k))->all(),
+                'status'  => ['labels' => collect($status)->keys()->map(fn ($k) => t(config("clinic.status.$k.0", $k)))->all(),
                               'data' => collect($status)->values()->all()],
             ];
         });

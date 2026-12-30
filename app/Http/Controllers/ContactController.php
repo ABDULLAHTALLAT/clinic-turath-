@@ -20,7 +20,7 @@ class ContactController extends Controller
             'message' => 'required|string|max:3000',
         ]);
         ContactMessage::create($data);
-        FormMailer::send('رسالة جديدة: '.$data['subject'], $data);
+        FormMailer::send(t('رسالة جديدة: ').$data['subject'], $data);
 
         return back()->with('success', tx('وصلت رسالتك، شكراً لك.', 'Message received, thank you.'));
     }
@@ -38,6 +38,6 @@ class ContactController extends Controller
         Setting::updateOrCreate(['key' => 'contact_email'], ['value' => $data['contact_email']]);
         Cache::forget('clinic.settings.'.clinic_id());
 
-        return back()->with('success', 'تم حفظ البريد');
+        return back()->with('success', t('تم حفظ البريد'));
     }
 }
