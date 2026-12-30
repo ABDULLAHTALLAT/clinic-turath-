@@ -36,7 +36,7 @@ class ContactController extends Controller
     {
         $data = $r->validate(['contact_email' => 'required|email']);
         Setting::updateOrCreate(['key' => 'contact_email'], ['value' => $data['contact_email']]);
-        Cache::forget('clinic.settings');
+        Cache::forget('clinic.settings.'.clinic_id());
 
         return back()->with('success', 'تم حفظ البريد');
     }

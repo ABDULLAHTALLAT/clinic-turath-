@@ -47,3 +47,10 @@ php artisan serve
 
 - `/` company site, `/designs` designs, `/clinic` chosen clinic design, `/contact`.
 - Configure `MAIL_*` in `.env`, run `php artisan migrate`, then set the receiving email in the dashboard messages page.
+
+## الدول والنشر
+- الدول المدعومة: مصر، السعودية، الإمارات، الكويت، البحرين، قطر (الإعدادات في `config/countries.php`).
+- بعد التحديث شغّل: `php artisan migrate` (خد نسخة احتياطية من قاعدة البيانات الأول).
+- `.env.example` مضبوط على `production`، والبيانات التجريبية لا تُضاف عليه. للتجربة محلياً غيّر `APP_ENV=local`.
+- "نسيت كلمة المرور" تحتاج إعدادات `MAIL_*` و`APP_URL` الصحيح.
+- رمز QR في فاتورة السعودية يغطي المرحلة الأولى فقط، وليس الربط مع منصة فاتورة (المرحلة الثانية).

@@ -18,23 +18,24 @@
       <div class="row-item row-inv">
         <input name="items[{{ $i }}][description]" placeholder="الوصف (كشف، تحاليل، إجراء...)" value="{{ $row['description'] ?? '' }}">
         <input type="number" min="1" name="items[{{ $i }}][qty]" placeholder="الكمية" value="{{ $row['qty'] ?? 1 }}">
-        <input type="number" step="0.01" min="0" name="items[{{ $i }}][price]" placeholder="السعر" value="{{ $row['price'] ?? '' }}">
-        <span class="muted sm">{{ setting('currency','ج.م') }}</span>
+        <input type="number" step="0.001" min="0" name="items[{{ $i }}][price]" placeholder="السعر" value="{{ $row['price'] ?? '' }}">
+        <span class="muted sm">{{ setting('currency', country('currency')) }}</span>
         <button type="button" class="btn ico danger" data-remove-row><i class="bi bi-x-lg"></i></button>
       </div>@endforeach
     </div></div>
     <template><div class="row-item row-inv">
-      <input name="items[__i__][description]" placeholder="الوصف (كشف، تحاليل، إجراء...)"><input type="number" min="1" name="items[__i__][qty]" value="1"><input type="number" step="0.01" min="0" name="items[__i__][price]" placeholder="السعر">
-      <span class="muted sm">{{ setting('currency','ج.م') }}</span><button type="button" class="btn ico danger" data-remove-row><i class="bi bi-x-lg"></i></button></div></template>
+      <input name="items[__i__][description]" placeholder="الوصف (كشف، تحاليل، إجراء...)"><input type="number" min="1" name="items[__i__][qty]" value="1"><input type="number" step="0.001" min="0" name="items[__i__][price]" placeholder="السعر">
+      <span class="muted sm">{{ setting('currency', country('currency')) }}</span><button type="button" class="btn ico danger" data-remove-row><i class="bi bi-x-lg"></i></button></div></template>
     <button type="button" class="btn mt" data-add-row><i class="bi bi-plus-circle"></i> إضافة بند</button>
   </div>
   <div class="form-grid mt">
-    <x-field name="discount" label="الخصم" type="number" step="0.01" min="0" :value="$invoice->discount ?? 0" />
-    <x-field name="paid" label="المبلغ المدفوع الآن" type="number" step="0.01" min="0" :value="$invoice->paid ?? 0" />
+    <x-field name="discount" label="الخصم" type="number" step="0.001" min="0" :value="$invoice->discount ?? 0" />
+    <x-field name="tax_rate" label="ضريبة القيمة المضافة %" type="number" step="0.01" min="0" :value="$invoice->exists ? $invoice->tax_rate : setting('tax_rate', country('tax_rate'))" />
+    <x-field name="paid" label="المبلغ المدفوع الآن" type="number" step="0.001" min="0" :value="$invoice->paid ?? 0" />
     <x-field name="method" label="طريقة الدفع" type="select" :options="config('clinic.methods')" :value="$invoice->method" required />
     <x-field name="notes" label="ملاحظات" :value="$invoice->notes" />
   </div>
-  <div class="total-box"><div><span>الإجمالي الفرعي</span><b data-sub>0.00</b></div><div><span>الخصم</span><b data-disc>0.00</b></div><div class="big"><span>الإجمالي</span><b data-total>0.00</b></div></div>
+  <div class="total-box" data-decimals="{{ country('decimals') }}"><div><span>الإجمالي الفرعي</span><b data-sub>0.00</b></div><div><span>الخصم</span><b data-disc>0.00</b></div><div><span>الضريبة</span><b data-tax>0.00</b></div><div class="big"><span>الإجمالي</span><b data-total>0.00</b></div></div>
   <div class="form-actions"><a class="btn" href="{{ route('invoices.index') }}">إلغاء</a><button class="btn primary"><i class="bi bi-check2-circle"></i> حفظ الفاتورة</button></div>
 </form>
 @endsection

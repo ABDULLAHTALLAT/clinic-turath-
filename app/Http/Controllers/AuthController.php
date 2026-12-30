@@ -7,11 +7,6 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showLogin()
-    {
-        return view('auth.login');
-    }
-
     public function login(Request $r)
     {
         $c = $r->validate(['email' => 'required|email', 'password' => 'required']);

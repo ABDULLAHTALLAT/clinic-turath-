@@ -15,6 +15,7 @@ class OtpController extends Controller
             'email' => 'required|email|unique:users',
             'password' => 'required|min:8|confirmed',
             'phone' => 'required|string|max:30',
+            'country' => ['required', \Illuminate\Validation\Rule::in(array_keys(config('countries')))],
         ]);
         $data['password'] = Hash::make($data['password']);
 

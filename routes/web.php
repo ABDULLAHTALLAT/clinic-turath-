@@ -32,7 +32,12 @@ Route::middleware('guest')->group(function () {
         Route::post('/verify', [$otp, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
         Route::post('/verify/resend', [$otp, 'resend'])->middleware('throttle:3,1')->name('otp.resend');
     });
-    Route::view('/login', 'company.login')->middleware(\App\Http\Middleware\SiteLocale::class)->name('login');
+    Route::view('/login', 'auth.login')->name('login');
+    $pw = \App\Http\Controllers\PasswordController::class;
+    Route::view('/forgot-password', 'auth.forgot')->name('password.request');
+    Route::post('/forgot-password', [$pw, 'email'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reset-password/{token}', [$pw, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [$pw, 'update'])->middleware('throttle:5,1')->name('password.update');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
 });
 

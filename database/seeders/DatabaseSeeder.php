@@ -9,6 +9,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // حسابات تجريبية بكلمة مرور معروفة: ممنوعة على السيرفر الحقيقي
+        if (app()->environment('production')) {
+            $this->command?->warn('تم تخطي البيانات التجريبية على بيئة production.');
+
+            return;
+        }
         // ---- المستخدمون (غيّر كلمات المرور بعد أول دخول) ----
         User::create(['name' => 'أحمد صالح', 'email' => 'admin@clinic.com', 'password' => 'password', 'role' => 'admin', 'phone' => '01000000001']);
         User::create(['name' => 'د. هبة الشريف', 'email' => 'doctor@clinic.com', 'password' => 'password', 'role' => 'doctor', 'phone' => '01000000002']);

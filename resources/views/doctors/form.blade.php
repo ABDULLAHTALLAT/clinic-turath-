@@ -9,7 +9,7 @@
     <x-field name="specialty" label="التخصص" :value="$doctor->specialty" />
     <x-field name="phone" label="الهاتف" :value="$doctor->phone" />
     <x-field name="email" label="البريد الإلكتروني" type="email" :value="$doctor->email" />
-    <x-field name="fee" label="سعر الكشف" type="number" step="0.01" min="0" :value="$doctor->fee ?? 0" required />
+    <x-field name="fee" label="سعر الكشف" type="number" step="0.001" min="0" :value="$doctor->fee ?? 0" required />
     <div class="field"></div>
     <x-field name="start_time" label="بداية الدوام" type="time" :value="$doctor->start_time ?? '09:00'" required />
     <x-field name="end_time" label="نهاية الدوام" type="time" :value="$doctor->end_time ?? '17:00'" required />

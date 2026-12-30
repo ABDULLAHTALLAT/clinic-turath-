@@ -25,8 +25,11 @@ class SetupController extends Controller
             'clinic_phone' => 'required|string|max:30',
             'clinic_whatsapp' => 'nullable|string|max:30',
             'clinic_address' => 'nullable|string|max:190',
+            'tax_number' => 'nullable|string|max:30',
         ]);
         $user = $r->user();
+        $c = country(null, $user->country);
+        $d += ['country' => $user->country, 'currency' => $c['currency'], 'tax_rate' => $c['tax_rate']];
         if ($file = $r->file('logo')) {
             $name = Str::random(20).'.'.$file->extension();
             $file->move(public_path('uploads/logos'), $name);
@@ -40,7 +43,7 @@ class SetupController extends Controller
         $spec = config('demos.specialties.'.$d['clinic_specialty']);
         Doctor::create(['name' => $user->name, 'specialty' => $spec['name'], 'phone' => $user->phone, 'email' => $user->email]);
         ClinicSite::updateOrCreate(['user_id' => $user->id], [
-            'slug' => Str::lower(Str::random(8)), 'name' => $d['clinic_name'], 'phone' => $d['clinic_whatsapp'] ?? $d['clinic_phone'],
+            'slug' => Str::lower(Str::random(8)), 'name' => $d['clinic_name'], 'phone' => wa_number($d['clinic_whatsapp'] ?? $d['clinic_phone'], $user->country),
             'address' => $d['clinic_address'] ?? null, 'specialty' => $d['clinic_specialty'], 'layout' => 'split',
         ]);
 

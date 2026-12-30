@@ -56,11 +56,16 @@
     });
     list.addEventListener('input', calc);
     const disc = $('[name=discount]'); if (disc) disc.addEventListener('input', calc);
+    $('[name=tax_rate]')?.addEventListener('input', calc);
     function calc() {
       const out = $('[data-total]'); if (!out) return;
       let sub = 0; $$('.row-item', list).forEach(r => { sub += (+$('[name$="[qty]"]', r).value || 0) * (+$('[name$="[price]"]', r).value || 0); });
       const d = Math.min(+(disc?.value) || 0, sub);
-      $('[data-sub]').textContent = sub.toFixed(2); $('[data-disc]').textContent = d.toFixed(2); out.textContent = (sub - d).toFixed(2);
+      const dec = +(out.closest('[data-decimals]')?.dataset.decimals ?? 2);
+      const tax = +((sub - d) * (+($('[name=tax_rate]')?.value) || 0) / 100).toFixed(dec);
+      $('[data-sub]').textContent = sub.toFixed(dec); $('[data-disc]').textContent = d.toFixed(dec);
+      if ($('[data-tax]')) $('[data-tax]').textContent = tax.toFixed(dec);
+      out.textContent = (sub - d + tax).toFixed(dec);
     }
     calc();
   });

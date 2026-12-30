@@ -12,6 +12,7 @@ class StaffOnly
         if (clinic_id() !== 1 && ! setting('clinic_name')) {
             return redirect()->route('setup');
         }
+        apply_country();
         if ($spec = config('demos.specialties.'.setting('clinic_specialty'))) {
             config(['clinic.types' => ['كشف', 'استشارة', 'متابعة', ...$spec['services']]]);
         }

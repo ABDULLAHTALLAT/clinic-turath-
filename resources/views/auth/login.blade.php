@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل الدخول — {{ setting('clinic_name', config('app.name')) }}</title>
+<title>تسجيل الدخول — {{ 'Turath Med' }}</title>
 <link rel="icon" href="{{ asset('images/icon.png') }}">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -14,8 +14,9 @@
     <div class="login-card">
       <img class="logo" src="{{ asset('images/logo.png') }}" alt="TurathCode">
       <h2>أهلاً بعودتك 👋</h2>
-      <p class="sub">سجّل دخولك لإدارة {{ setting('clinic_name', 'العيادة') }} بكل سهولة</p>
+      <p class="sub">سجّل دخولك لإدارة {{ 'عيادتك' }} بكل سهولة</p>
 
+      @if(session('success'))<p style="color:#15803d">{{ session('success') }}</p>@endif
       <form method="POST" action="{{ route('login') }}">
         @csrf
         <div class="field">
@@ -28,12 +29,10 @@
           <div class="input-ico"><i class="bi bi-lock l"></i><input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" style="direction:ltr;text-align:right">
             <button type="button" class="eye" data-eye="password" aria-label="إظهار كلمة المرور"><i class="bi bi-eye"></i></button></div>
         </div>
-        <div class="login-row"><label><input type="checkbox" name="remember" value="1"> تذكرني</label><span class="muted sm">نسيت كلمة المرور؟ تواصل مع المدير</span></div>
+        <div class="login-row"><label><input type="checkbox" name="remember" value="1"> تذكرني</label><a class="sm" href="{{ route('password.request') }}">نسيت كلمة المرور؟</a></div>
         <button class="btn primary block" type="submit"><i class="bi bi-box-arrow-in-left"></i> تسجيل الدخول</button>
       </form>
-
-      <div class="demo"><b><i class="bi bi-info-circle"></i> حسابات تجريبية (كلمة المرور: password)</b>
-        <code>admin@clinic.com</code> مدير &nbsp; <code>doctor@clinic.com</code> طبيب &nbsp; <code>reception@clinic.com</code> استقبال</div>
+      <p class="muted sm" style="text-align:center;margin-top:14px">ليس لديك حساب؟ <a href="{{ route('register') }}">إنشاء حساب</a></p>
     </div>
   </section>
 

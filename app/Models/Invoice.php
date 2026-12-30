@@ -10,7 +10,7 @@ class Invoice extends Model
 
     protected $guarded = [];
 
-    public function patient() { return $this->belongsTo(Patient::class); }
+    public function patient() { return $this->belongsTo(Patient::class)->withTrashed(); }
     public function items() { return $this->hasMany(InvoiceItem::class); }
     public function getRemainingAttribute(): float { return max(0, (float) $this->total - (float) $this->paid); }
 
