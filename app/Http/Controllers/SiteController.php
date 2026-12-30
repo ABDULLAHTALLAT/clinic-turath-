@@ -86,6 +86,7 @@ class SiteController extends Controller
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
         app()->instance('clinic.id', (int) User::findOrFail($site->user_id)->clinic_id);
+        apply_country();
 
         if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
             $site->name = setting('clinic_name', $site->name);
@@ -116,6 +117,7 @@ class SiteController extends Controller
     {
         $site = ClinicSite::where('slug', $slug)->firstOrFail();
         app()->instance('clinic.id', (int) User::findOrFail($site->user_id)->clinic_id);
+        apply_country();
         $data = $r->validate([
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:30',
@@ -126,12 +128,29 @@ class SiteController extends Controller
             'service' => 'nullable|string|max:50',
         ]);
         if (User::where('id', $site->user_id)->where('role', '!=', 'client')->exists()) {
+            $start = setting('work_start', '09:00');
+            $end = setting('work_end', '21:00');
+            // يدعم الدوام الذي يمتد بعد منتصف الليل
+            $open = $start <= $end ? ($data['time'] >= $start && $data['time'] < $end) : ($data['time'] >= $start || $data['time'] < $end);
+            if (! $open) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => "الحجز متاح من $start إلى $end"]);
+            }
+            if ($data['date'] === today()->toDateString() && $data['time'] <= now()->format('H:i')) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => 'هذا الوقت انتهى، اختر وقتاً لاحقاً']);
+            }
+            $taken = Appointment::where('date', $data['date'])->where('time', $data['time'])->whereNotIn('status', ['cancelled', 'no_show'])->get(['doctor_id']);
+            $doctors = \App\Models\Doctor::where('active', true)->orderBy('id')->pluck('id');
+            $doctorId = $doctors->diff($taken->pluck('doctor_id'))->first();
+            // الحجز بدون طبيب محدد يشغل مكاناً أيضاً
+            if (! $doctorId || $taken->count() >= $doctors->count()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => 'هذا الموعد محجوز، اختر وقتاً آخر']);
+            }
             $patient = Patient::firstWhere(['phone' => $data['phone'], 'name' => $data['name']])
                 ?? Patient::create(['code' => Patient::nextCode(), 'name' => $data['name'], 'phone' => $data['phone']]);
             if (! $patient->email && ! empty($data['email'])) {
                 $patient->update(['email' => $data['email']]);
             }
-            Appointment::create(['patient_id' => $patient->id, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'type' => $data['service'] ?? 'كشف', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
+            Appointment::create(['patient_id' => $patient->id, 'doctor_id' => $doctorId, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'type' => $data['service'] ?? 'كشف', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
             ClinicNotification::send('حجز جديد من الموقع', $data['name'].' يوم '.fdate($data['date']).' الساعة '.$data['time'], 'success', route('patients.show', $patient));
             if (! empty($data['email'])) {
                 try {

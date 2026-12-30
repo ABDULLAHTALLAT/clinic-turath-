@@ -1,7 +1,6 @@
 @php
     $phone = setting('clinic_phone', $clinic['phone'] ?? null);
-    $wa = preg_replace('/\D/', '', (string) setting('clinic_whatsapp', $clinic['phone'] ?? ''));
-    if (strlen($wa) === 11 && str_starts_with($wa, '01')) $wa = '2'.$wa;
+    $wa = wa_number(setting('clinic_whatsapp', $clinic['phone'] ?? ''));
     $services = ['كشف', 'استشارة', ...(config('demos.specialties.'.setting('clinic_specialty'))['services'] ?? [])];
     $social = array_filter([
         'واتساب' => $wa ? ['https://wa.me/'.$wa, '#25d366', '✆'] : null,

@@ -6,6 +6,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
+    use \Illuminate\Notifications\Notifiable;
+
     protected $guarded = [];
     protected $hidden = ['password', 'remember_token'];
 

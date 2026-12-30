@@ -20,7 +20,7 @@
         <td><div class="btn-row">
           <a class="btn ico" href="{{ route('patients.show', $p) }}" title="عرض"><i class="bi bi-eye"></i></a>
           <a class="btn ico" href="{{ route('patients.edit', $p) }}" title="تعديل"><i class="bi bi-pencil"></i></a>
-          <form method="POST" action="{{ route('patients.destroy', $p) }}" data-confirm="حذف المريض وكل سجلاته؟">@csrf @method('DELETE')<button class="btn ico danger" title="حذف"><i class="bi bi-trash"></i></button></form>
+          @if(auth()->user()->hasRole('admin'))<form method="POST" action="{{ route('patients.destroy', $p) }}" data-confirm="أرشفة المريض؟ سجلاته وفواتيره تظل محفوظة.">@csrf @method('DELETE')<button class="btn ico danger" title="حذف"><i class="bi bi-trash"></i></button></form>@endif
         </div></td>
       </tr>@endforeach</tbody></table></div>
   {{ $patients->links() }}@endif

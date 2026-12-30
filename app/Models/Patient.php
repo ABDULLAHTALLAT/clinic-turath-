@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Patient extends Model
 {
     use \App\Models\Concerns\BelongsToClinic;
+    use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $guarded = [];
 

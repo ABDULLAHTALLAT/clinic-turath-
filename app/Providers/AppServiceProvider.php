@@ -15,6 +15,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(fn ($user, string $token) => (new \Illuminate\Notifications\Messages\MailMessage)
+            ->subject('تغيير كلمة المرور - Turath Med')
+            ->greeting('أهلاً '.$user->name)
+            ->line('وصلنا طلب لتغيير كلمة مرور حسابك.')
+            ->action('تغيير كلمة المرور', route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->line('الرابط صالح لمدة 60 دقيقة. لو لم تطلب ذلك تجاهل الرسالة.'));
         Paginator::defaultView('pagination.custom');
         Paginator::defaultSimpleView('pagination.custom');
 

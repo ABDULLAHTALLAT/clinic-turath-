@@ -90,7 +90,7 @@ $nav = [
     </main>
   </div>
 </div>
-<script src="{{ asset('js/app.js') }}?v=1"></script>
+<script src="{{ asset('js/app.js') }}?v=2"></script>
 <script>(function(){var b=document.querySelector('[data-theme-toggle]');if(b&&document.documentElement.dataset.theme==='dark')b.innerHTML='<i class="bi bi-sun-fill"></i>'})()</script>
 @stack('scripts')
 </body>

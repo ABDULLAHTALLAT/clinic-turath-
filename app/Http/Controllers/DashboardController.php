@@ -26,7 +26,7 @@ class DashboardController extends Controller
         $todayAppointments = Appointment::with(['patient:id,name,code', 'doctor:id,name'])
             ->where('date', $today)->orderBy('time')->get();
 
-        $charts = Cache::remember('dash.charts', 120, function () {
+        $charts = Cache::remember('dash.charts.'.clinic_id(), 120, function () {
             $months = collect(range(5, 0))->map(fn ($i) => today()->startOfMonth()->subMonths($i));
             $paid = Invoice::where('date', '>=', $months->first()->toDateString())->get(['date', 'paid'])
                 ->groupBy(fn ($i) => substr($i->date, 0, 7))->map->sum('paid');

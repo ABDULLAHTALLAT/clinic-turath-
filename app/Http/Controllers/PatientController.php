@@ -59,6 +59,7 @@ class PatientController extends Controller
 
     public function destroy(Patient $patient)
     {
+        abort_unless(auth()->user()->hasRole('admin'), 403);
         $patient->delete();
 
         return redirect()->route('patients.index')->with('success', 'تم حذف المريض');

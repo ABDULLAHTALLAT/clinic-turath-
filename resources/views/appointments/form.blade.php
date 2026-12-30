@@ -11,7 +11,7 @@
     <x-field name="time" label="الساعة" type="time" :value="substr((string) $appointment->time, 0, 5)" required />
     <x-field name="type" label="نوع الإجراء" type="select" :options="array_combine(config('clinic.types'), config('clinic.types'))" :value="$appointment->type" required />
     <x-field name="status" label="الحالة" type="select" :options="collect(config('clinic.status'))->map(fn($s)=>$s[0])->all()" :value="$appointment->status" required />
-    <x-field name="fee" label="سعر الكشف (اتركه فارغاً لسعر الطبيب)" type="number" step="0.01" min="0" :value="$appointment->exists ? $appointment->fee : null" />
+    <x-field name="fee" label="سعر الكشف (اتركه فارغاً لسعر الطبيب)" type="number" step="0.001" min="0" :value="$appointment->exists ? $appointment->fee : null" />
     <div class="field"></div>
     <x-field name="notes" label="ملاحظات" type="textarea" :value="$appointment->notes" span="2" />
   </div>

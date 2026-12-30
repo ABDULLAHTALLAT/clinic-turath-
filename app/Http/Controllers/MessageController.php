@@ -12,10 +12,7 @@ class MessageController extends Controller
     {
         $d = $r->validate(['channel' => 'required|in:email,whatsapp', 'message' => 'required|string|max:2000']);
         if ($d['channel'] === 'whatsapp') {
-            $n = preg_replace('/\D/', '', (string) $patient->phone);
-            if (strlen($n) === 11 && str_starts_with($n, '01')) {
-                $n = '2'.$n;
-            }
+            $n = wa_number($patient->phone);
 
             return $n ? redirect()->away('https://wa.me/'.$n.'?text='.rawurlencode($d['message'])) : back()->withErrors('لا يوجد رقم للمريض');
         }

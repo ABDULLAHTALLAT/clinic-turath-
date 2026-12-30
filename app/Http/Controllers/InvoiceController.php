@@ -48,7 +48,17 @@ class InvoiceController extends Controller
     {
         $invoice->load(['patient', 'items']);
 
-        return view('invoices.show', compact('invoice'));
+        // رمز QR للمرحلة الأولى من الفوترة الإلكترونية السعودية (TLV)
+        $qr = null;
+        if (country('qr') && setting('tax_number')) {
+            $tlv = '';
+            foreach ([setting('clinic_name'), setting('tax_number'), $invoice->created_at->utc()->format('Y-m-d\TH:i:s\Z'), number_format((float) $invoice->total, 2, '.', ''), number_format((float) $invoice->tax_amount, 2, '.', '')] as $i => $v) {
+                $tlv .= chr($i + 1).chr(strlen($v)).$v;
+            }
+            $qr = base64_encode($tlv);
+        }
+
+        return view('invoices.show', compact('invoice', 'qr'));
     }
 
     public function edit(Invoice $invoice)
@@ -71,7 +81,7 @@ class InvoiceController extends Controller
 
     public function pay(Request $r, Invoice $invoice)
     {
-        $d = $r->validate(['amount' => 'required|numeric|min:0.01', 'method' => 'required|in:cash,card,transfer']);
+        $d = $r->validate(['amount' => 'required|numeric|min:0.001', 'method' => 'required|in:cash,card,transfer']);
         $invoice->paid = min($invoice->total, $invoice->paid + $d['amount']);
         $invoice->method = $d['method'];
         $invoice->refreshStatus();
@@ -99,6 +109,7 @@ class InvoiceController extends Controller
             'appointment_id' => ['nullable', \Illuminate\Validation\Rule::exists('appointments', 'id')->where('clinic_id', clinic_id())],
             'date' => 'required|date',
             'discount' => 'nullable|numeric|min:0',
+            'tax_rate' => 'nullable|numeric|min:0|max:100',
             'paid' => 'nullable|numeric|min:0',
             'method' => 'required|in:cash,card,transfer',
             'notes' => 'nullable|string',
@@ -117,12 +128,19 @@ class InvoiceController extends Controller
         $subtotal = collect($items)->sum(fn ($i) => $i['qty'] * $i['price']);
         $discount = min((float) ($d['discount'] ?? 0), $subtotal);
         unset($d['items']);
+        $dec = country('decimals');
+        $subtotal = round($subtotal, $dec);
+        $rate = (float) ($d['tax_rate'] ?? 0);
+        $tax = round(($subtotal - $discount) * $rate / 100, $dec);
+        $total = round($subtotal - $discount + $tax, $dec);
 
         return [array_merge($d, [
             'subtotal' => $subtotal,
             'discount' => $discount,
-            'total' => $subtotal - $discount,
-            'paid' => min((float) ($d['paid'] ?? 0), $subtotal - $discount),
+            'tax_rate' => $rate,
+            'tax_amount' => $tax,
+            'total' => $total,
+            'paid' => min((float) ($d['paid'] ?? 0), $total),
         ]), $items];
     }
 }
