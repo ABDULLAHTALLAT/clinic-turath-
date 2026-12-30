@@ -28,7 +28,7 @@ if (! function_exists('ftime')) {
         }
         $c = Carbon::parse($v);
 
-        return $c->format('h:i').' '.($c->format('A') === 'AM' ? 'ص' : 'م');
+        return $c->format('h:i').' '.($c->format('A') === 'AM' ? t('ص') : t('م'));
     }
 }
 
@@ -44,7 +44,7 @@ if (! function_exists('badge')) {
     {
         $v = config("clinic.$group.$key") ?: [$key ?? '—', 'muted'];
 
-        return new HtmlString('<span class="badge b-'.$v[1].'">'.e($v[0]).'</span>');
+        return new HtmlString('<span class="badge b-'.$v[1].'">'.e(t($v[0])).'</span>');
     }
 }
 
@@ -58,7 +58,13 @@ if (! function_exists('status_class')) {
 if (! function_exists('tx')) {
     function tx(string $ar, string $en): string
     {
-        return app()->getLocale() === 'ar' ? $ar : $en;
+        $locale = app()->getLocale();
+
+        return match ($locale) {
+            'ar' => t($ar),
+            'en' => $en,
+            default => __($ar) === $ar ? $en : __($ar),
+        };
     }
 }
 
@@ -115,5 +121,40 @@ if (! function_exists('wa_number')) {
         }
 
         return $dial.ltrim($n, '0');
+    }
+}
+
+if (! function_exists('t')) {
+    /** ترجمة نص عربي حسب لغة المستخدم، مع مصطلحات البلد للعربية. */
+    function t(?string $text, array $replace = []): string
+    {
+        $text = (string) $text;
+        $key = trim($text);
+        if ($key === '') {
+            return $text;
+        }
+        $out = app()->getLocale() === 'ar'
+            ? (config('arabic_terms.'.setting('country', session('country', 'EG')))[$key] ?? $key)
+            : __($key);
+        foreach ($replace as $k => $v) {
+            $out = str_replace(':'.$k, (string) $v, $out);
+        }
+
+        return str_replace($key, $out, $text);
+    }
+}
+
+if (! function_exists('dir_attr')) {
+    function dir_attr(): string
+    {
+        return config('languages.'.app()->getLocale().'.dir', 'rtl');
+    }
+}
+
+if (! function_exists('options')) {
+    /** قائمة قيم مخزنة بالعربي: القيمة كما هي والعرض مترجم. */
+    function options(array $values): array
+    {
+        return collect($values)->mapWithKeys(fn ($v) => [$v => t($v)])->all();
     }
 }

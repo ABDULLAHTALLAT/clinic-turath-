@@ -7,10 +7,24 @@ use Illuminate\Database\Eloquent\Model;
 
 class Patient extends Model
 {
+    use \App\Models\Concerns\Auditable;
     use \App\Models\Concerns\BelongsToClinic;
     use \Illuminate\Database\Eloquent\SoftDeletes;
 
     protected $guarded = [];
+    protected $casts = ['upload_expires_at' => 'datetime', 'whatsapp_opt_out' => 'boolean'];
+    protected $hidden = ['upload_token'];
+
+    public function files() { return $this->hasMany(PatientFile::class); }
+
+    public function uploadUrl(): string
+    {
+        if (! $this->upload_token || ! $this->upload_expires_at || now()->addDay()->gt($this->upload_expires_at)) {
+            $this->forceFill(['upload_token' => \Illuminate\Support\Str::random(48), 'upload_expires_at' => now()->addDays(14)])->save();
+        }
+
+        return route('upload.show', $this->upload_token);
+    }
 
     public function appointments() { return $this->hasMany(Appointment::class); }
     public function records() { return $this->hasMany(MedicalRecord::class); }

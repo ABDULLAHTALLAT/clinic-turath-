@@ -30,15 +30,15 @@ class SupplyRequestController extends Controller
             $name = InventoryItem::find($d['inventory_item_id'])->name;
         }
         if (! $name) {
-            return back()->withInput()->withErrors(['item_name' => 'اختر صنفاً من المخزون أو اكتب اسم الأداة المطلوبة']);
+            return back()->withInput()->withErrors(['item_name' => t('اختر صنفاً من المخزون أو اكتب اسم الأداة المطلوبة')]);
         }
 
         $d['item_name'] = $name;
         $d['user_id'] = $r->user()->id;
         SupplyRequest::create($d);
-        ClinicNotification::send('طلب توريد جديد', "{$name} × {$d['quantity']}", 'warning', route('supply.index'));
+        ClinicNotification::send(t('طلب توريد جديد'), "{$name} × {$d['quantity']}", 'warning', route('supply.index'));
 
-        return back()->with('success', 'تم إرسال طلب الأدوات');
+        return back()->with('success', t('تم إرسال طلب الأدوات'));
     }
 
     public function update(Request $r, SupplyRequest $supply)
@@ -50,15 +50,15 @@ class SupplyRequestController extends Controller
             InventoryItem::whereKey($supply->inventory_item_id)->increment('quantity', $supply->quantity);
         }
         $supply->update($d);
-        ClinicNotification::send('تحديث طلب أدوات', "{$supply->item_name}: ".config("clinic.supply_status.{$d['status']}.0"), $d['status'] === 'rejected' ? 'danger' : 'success', route('supply.index'));
+        ClinicNotification::send(t('تحديث طلب أدوات'), "{$supply->item_name}: ".config("clinic.supply_status.{$d['status']}.0"), $d['status'] === 'rejected' ? 'danger' : 'success', route('supply.index'));
 
-        return back()->with('success', 'تم تحديث حالة الطلب');
+        return back()->with('success', t('تم تحديث حالة الطلب'));
     }
 
     public function destroy(SupplyRequest $supply)
     {
         $supply->delete();
 
-        return back()->with('success', 'تم حذف الطلب');
+        return back()->with('success', t('تم حذف الطلب'));
     }
 }

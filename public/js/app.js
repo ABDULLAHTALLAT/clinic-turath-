@@ -87,7 +87,7 @@
       for (let i = first - 1; i >= 0; i--) h += `<div class="day other">${prev - i}</div>`;
       for (let d = 1; d <= total; d++) {
         const key = `${y}-${pad(m + 1)}-${pad(d)}`, isT = t.getFullYear() === y && t.getMonth() === m && t.getDate() === d;
-        h += `<a class="day${isT ? ' today' : ''}${days[key] ? ' has' : ''}" href="${url}?date=${key}" title="${days[key] ? days[key] + ' موعد' : ''}">${d}</a>`;
+        h += `<a class="day${isT ? ' today' : ''}${days[key] ? ' has' : ''}" href="${url}?date=${key}" title="${days[key] ? days[key] + ' ' + (window.I18N?.appointments || 'موعد') : ''}">${d}</a>`;
       }
       $('#cal-title').textContent = fmt.format(cur); $('#cal-grid').innerHTML = h;
     }
@@ -102,8 +102,8 @@
     const dark = document.documentElement.dataset.theme === 'dark', grid = dark ? '#26325a' : '#eef0f7', txt = dark ? '#8d98ba' : '#7a85a5';
     Chart.defaults.font.family = 'Cairo'; Chart.defaults.color = txt;
     const empty = !c.status.data.length;
-    new Chart($('#c-revenue'), { type: 'bar', data: { labels: c.revenue.labels, datasets: [{ label: 'الإيرادات', data: c.revenue.data, backgroundColor: '#5468d4', borderRadius: 10, maxBarThickness: 34 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: grid }, beginAtZero: true }, x: { grid: { display: false } } } } });
-    new Chart($('#c-days'), { type: 'line', data: { labels: c.days.labels, datasets: [{ label: 'المواعيد', data: c.days.data, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,.14)', fill: true, tension: .4, pointRadius: 4, pointBackgroundColor: '#0ea5e9' }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: grid }, beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+    new Chart($('#c-revenue'), { type: 'bar', data: { labels: c.revenue.labels, datasets: [{ label: window.I18N?.revenue || 'الإيرادات', data: c.revenue.data, backgroundColor: '#5468d4', borderRadius: 10, maxBarThickness: 34 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: grid }, beginAtZero: true }, x: { grid: { display: false } } } } });
+    new Chart($('#c-days'), { type: 'line', data: { labels: c.days.labels, datasets: [{ label: window.I18N?.days || 'المواعيد', data: c.days.data, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,.14)', fill: true, tension: .4, pointRadius: 4, pointBackgroundColor: '#0ea5e9' }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: grid }, beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
     if (!empty) new Chart($('#c-status'), { type: 'doughnut', data: { labels: c.status.labels, datasets: [{ data: c.status.data, backgroundColor: ['#0ea5e9', '#16a34a', '#f59e0b', '#5468d4', '#ef4444', '#94a3b8'], borderWidth: 0 }] }, options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } } });
   };
 })();

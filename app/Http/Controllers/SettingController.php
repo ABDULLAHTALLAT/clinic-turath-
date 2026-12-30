@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SettingController extends Controller
 {
-    public const KEYS = ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'currency', 'work_start', 'work_end', 'welcome_text', 'footer_note', 'clinic_whatsapp', 'facebook', 'instagram', 'tiktok', 'country', 'tax_number', 'tax_rate'];
+    public const KEYS = ['clinic_name', 'clinic_phone', 'clinic_email', 'clinic_address', 'currency', 'work_start', 'work_end', 'welcome_text', 'footer_note', 'clinic_whatsapp', 'facebook', 'instagram', 'tiktok', 'country', 'tax_number', 'tax_rate', 'wa_phone_id', 'wa_template', 'wa_reminder_template', 'wa_language'];
 
     public function edit()
     {
@@ -22,11 +22,15 @@ class SettingController extends Controller
         if ($r->country !== setting('country', 'EG')) {
             $r->merge(['currency' => country('currency', $r->country), 'tax_rate' => country('tax_rate', $r->country)]);
         }
+        $r->validate(['wa_phone_id' => 'nullable|digits_between:5,30', 'wa_token' => 'nullable|string|max:1000', 'wa_template' => 'nullable|regex:/^[a-z0-9_]+$/', 'wa_reminder_template' => 'nullable|regex:/^[a-z0-9_]+$/', 'wa_language' => 'nullable|regex:/^[a-z]{2}(_[A-Z]{2})?$/']);
+        if ($r->filled('wa_token')) {
+            Setting::updateOrCreate(['key' => 'wa_token'], ['value' => \Illuminate\Support\Facades\Crypt::encryptString($r->wa_token)]);
+        }
         foreach (self::KEYS as $k) {
             Setting::updateOrCreate(['key' => $k], ['value' => $r->input($k)]);
         }
         Cache::forget('clinic.settings.'.clinic_id());
 
-        return back()->with('success', 'تم حفظ الإعدادات');
+        return back()->with('success', t('تم حفظ الإعدادات'));
     }
 }

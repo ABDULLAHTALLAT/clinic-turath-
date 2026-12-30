@@ -65,7 +65,7 @@ class SiteController extends Controller
             abort_unless(config("demos.specialties.{$site->specialty}"), 422);
             $site->touch();
 
-            return back()->with('success', 'تم اعتماد التصميم لموقع العيادة');
+            return back()->with('success', t('تم اعتماد التصميم لموقع العيادة'));
         }
 
         $data = $r->validate([
@@ -79,7 +79,7 @@ class SiteController extends Controller
         $site->slug ??= Str::lower(Str::random(8));
         $site->fill($data)->save();
 
-        return back()->with('success', 'تم حفظ موقع عيادتك');
+        return back()->with('success', t('تم حفظ موقع عيادتك'));
     }
 
     public function show(string $slug)
@@ -103,14 +103,14 @@ class SiteController extends Controller
 
     public function preview(string $specialty, string $layout)
     {
-        return $this->render($specialty, $layout, ['name' => 'اسم عيادتك', 'phone' => null, 'address' => null]);
+        return $this->render($specialty, $layout, ['name' => t('اسم عيادتك'), 'phone' => null, 'address' => null]);
     }
 
     public function template(string $id)
     {
         abort_unless($t = self::templates()[$id] ?? null, 404);
 
-        return $this->page($t, ['name' => $t['name'], 'phone' => '01000000000', 'address' => 'عنوان العيادة', 'real' => false]);
+        return $this->page($t, ['name' => $t['name'], 'phone' => '01000000000', 'address' => t('عنوان العيادة'), 'real' => false]);
     }
 
     public function book(Request $r, string $slug)
@@ -133,28 +133,28 @@ class SiteController extends Controller
             // يدعم الدوام الذي يمتد بعد منتصف الليل
             $open = $start <= $end ? ($data['time'] >= $start && $data['time'] < $end) : ($data['time'] >= $start || $data['time'] < $end);
             if (! $open) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['time' => "الحجز متاح من $start إلى $end"]);
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => t('الحجز متاح من :from إلى :to', ['from' => $start, 'to' => $end])]);
             }
             if ($data['date'] === today()->toDateString() && $data['time'] <= now()->format('H:i')) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['time' => 'هذا الوقت انتهى، اختر وقتاً لاحقاً']);
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => t('هذا الوقت انتهى، اختر وقتاً لاحقاً')]);
             }
             $taken = Appointment::where('date', $data['date'])->where('time', $data['time'])->whereNotIn('status', ['cancelled', 'no_show'])->get(['doctor_id']);
             $doctors = \App\Models\Doctor::where('active', true)->orderBy('id')->pluck('id');
             $doctorId = $doctors->diff($taken->pluck('doctor_id'))->first();
             // الحجز بدون طبيب محدد يشغل مكاناً أيضاً
             if (! $doctorId || $taken->count() >= $doctors->count()) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['time' => 'هذا الموعد محجوز، اختر وقتاً آخر']);
+                throw \Illuminate\Validation\ValidationException::withMessages(['time' => t('هذا الموعد محجوز، اختر وقتاً آخر')]);
             }
             $patient = Patient::firstWhere(['phone' => $data['phone'], 'name' => $data['name']])
                 ?? Patient::create(['code' => Patient::nextCode(), 'name' => $data['name'], 'phone' => $data['phone']]);
             if (! $patient->email && ! empty($data['email'])) {
                 $patient->update(['email' => $data['email']]);
             }
-            Appointment::create(['patient_id' => $patient->id, 'doctor_id' => $doctorId, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'type' => $data['service'] ?? 'كشف', 'notes' => trim('حجز من الموقع. '.($data['note'] ?? ''))]);
-            ClinicNotification::send('حجز جديد من الموقع', $data['name'].' يوم '.fdate($data['date']).' الساعة '.$data['time'], 'success', route('patients.show', $patient));
+            Appointment::create(['patient_id' => $patient->id, 'doctor_id' => $doctorId, 'date' => $data['date'], 'time' => $data['time'], 'status' => 'pending', 'type' => $data['service'] ?? t('كشف'), 'notes' => trim(t('حجز من الموقع. ').($data['note'] ?? ''))]);
+            ClinicNotification::send(t('حجز جديد من الموقع'), $data['name'].t(' يوم ').fdate($data['date']).t(' الساعة ').$data['time'], 'success', route('patients.show', $patient));
             if (! empty($data['email'])) {
                 try {
-                    \Illuminate\Support\Facades\Mail::send('mail.booking', ['d' => $data, 'clinic' => setting('clinic_name', 'Turath Med'), 'phone' => setting('clinic_phone')], fn ($m) => $m->to($data['email'])->subject('موعدك في '.setting('clinic_name', 'Turath Med')));
+                    \Illuminate\Support\Facades\Mail::send('mail.booking', ['d' => $data, 'clinic' => setting('clinic_name', 'Turath Med'), 'phone' => setting('clinic_phone')], fn ($m) => $m->to($data['email'])->subject(t('موعدك في ').setting('clinic_name', 'Turath Med')));
                 } catch (\Throwable $e) {
                     report($e);
                 }
@@ -165,7 +165,7 @@ class SiteController extends Controller
             DB::table('site_bookings')->insert($data + ['clinic_site_id' => $site->id, 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        \App\Support\FormMailer::send('طلب حجز جديد', ['name' => $r->name, 'phone' => $r->phone, 'date' => $r->date, 'time' => $r->time, 'note' => $r->note]);
+        \App\Support\FormMailer::send(t('طلب حجز جديد'), ['name' => $r->name, 'phone' => $r->phone, 'date' => $r->date, 'time' => $r->time, 'note' => $r->note]);
 
         return redirect()->to(route('site.show', $slug))->with('booked', true);
     }

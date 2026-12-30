@@ -30,9 +30,9 @@ class PrescriptionController extends Controller
         [$data, $items] = $this->validated($r);
         $p = Prescription::create($data);
         $p->items()->createMany($items);
-        ClinicNotification::send('وصفة طبية جديدة', 'تم إصدار وصفة للمريض '.$p->patient->name, 'info', route('prescriptions.show', $p));
+        ClinicNotification::send(t('وصفة طبية جديدة'), t('تم إصدار وصفة للمريض ').$p->patient->name, 'info', route('prescriptions.show', $p));
 
-        return redirect()->route('prescriptions.show', $p)->with('success', 'تم حفظ الوصفة الطبية');
+        return redirect()->route('prescriptions.show', $p)->with('success', t('تم حفظ الوصفة الطبية'));
     }
 
     public function show(Prescription $prescription)
@@ -56,14 +56,14 @@ class PrescriptionController extends Controller
         $prescription->items()->delete();
         $prescription->items()->createMany($items);
 
-        return redirect()->route('prescriptions.show', $prescription)->with('success', 'تم تحديث الوصفة');
+        return redirect()->route('prescriptions.show', $prescription)->with('success', t('تم تحديث الوصفة'));
     }
 
     public function destroy(Prescription $prescription)
     {
         $prescription->delete();
 
-        return redirect()->route('prescriptions.index')->with('success', 'تم حذف الوصفة');
+        return redirect()->route('prescriptions.index')->with('success', t('تم حذف الوصفة'));
     }
 
     private function lists(): array
@@ -92,7 +92,7 @@ class PrescriptionController extends Controller
         ]);
         $items = collect($d['items'])->filter(fn ($i) => filled($i['medicine'] ?? null))->values()->all();
         if (! $items) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['items' => 'أضف دواء واحد على الأقل']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['items' => t('أضف دواء واحد على الأقل')]);
         }
         unset($d['items']);
 

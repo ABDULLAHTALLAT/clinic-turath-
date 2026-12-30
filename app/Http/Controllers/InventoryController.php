@@ -26,14 +26,14 @@ class InventoryController extends Controller
 
     public function create()
     {
-        return view('inventory.form', ['item' => new InventoryItem(['unit' => 'قطعة', 'min_quantity' => 5, 'quantity' => 0])]);
+        return view('inventory.form', ['item' => new InventoryItem(['unit' => t('قطعة'), 'min_quantity' => 5, 'quantity' => 0])]);
     }
 
     public function store(Request $r)
     {
         InventoryItem::create($this->validated($r));
 
-        return redirect()->route('inventory.index')->with('success', 'تمت إضافة الصنف للمخزون');
+        return redirect()->route('inventory.index')->with('success', t('تمت إضافة الصنف للمخزون'));
     }
 
     public function edit(InventoryItem $inventory)
@@ -45,7 +45,7 @@ class InventoryController extends Controller
     {
         $inventory->update($this->validated($r));
 
-        return redirect()->route('inventory.index')->with('success', 'تم تحديث الصنف');
+        return redirect()->route('inventory.index')->with('success', t('تم تحديث الصنف'));
     }
 
     public function adjust(Request $r, InventoryItem $inventory)
@@ -53,14 +53,14 @@ class InventoryController extends Controller
         $d = $r->validate(['delta' => 'required|integer']);
         $inventory->update(['quantity' => max(0, $inventory->quantity + $d['delta'])]);
 
-        return back()->with('success', 'تم تعديل الكمية');
+        return back()->with('success', t('تم تعديل الكمية'));
     }
 
     public function destroy(InventoryItem $inventory)
     {
         $inventory->delete();
 
-        return redirect()->route('inventory.index')->with('success', 'تم حذف الصنف');
+        return redirect()->route('inventory.index')->with('success', t('تم حذف الصنف'));
     }
 
     private function validated(Request $r): array

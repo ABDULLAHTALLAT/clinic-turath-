@@ -24,13 +24,13 @@ class NotificationController extends Controller
     {
         ClinicNotification::whereNull('read_at')->update(['read_at' => now()]);
 
-        return back()->with('success', 'تم تحديد كل الإشعارات كمقروءة');
+        return back()->with('success', t('تم تحديد كل الإشعارات كمقروءة'));
     }
 
     public function clear()
     {
         ClinicNotification::whereNotNull('read_at')->delete();
 
-        return back()->with('success', 'تم حذف الإشعارات المقروءة');
+        return back()->with('success', t('تم حذف الإشعارات المقروءة'));
     }
 }

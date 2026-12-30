@@ -27,7 +27,7 @@ class InvoiceController extends Controller
         if ($r->appointment_id && ($a = Appointment::with('doctor:id,name')->find($r->appointment_id))) {
             $inv->patient_id = $a->patient_id;
             $inv->appointment_id = $a->id;
-            $rows = collect([['description' => $a->type.' - د. '.($a->doctor?->name), 'qty' => 1, 'price' => $a->fee]]);
+            $rows = collect([['description' => $a->type.t(' - د. ').($a->doctor?->name), 'qty' => 1, 'price' => $a->fee]]);
         }
 
         return view('invoices.form', ['invoice' => $inv, 'rows' => $rows] + $this->lists());
@@ -41,7 +41,7 @@ class InvoiceController extends Controller
         $inv->items()->createMany($items);
         $inv->refreshStatus();
 
-        return redirect()->route('invoices.show', $inv)->with('success', 'تم إنشاء الفاتورة');
+        return redirect()->route('invoices.show', $inv)->with('success', t('تم إنشاء الفاتورة'));
     }
 
     public function show(Invoice $invoice)
@@ -76,7 +76,7 @@ class InvoiceController extends Controller
         $invoice->items()->createMany($items);
         $invoice->refreshStatus();
 
-        return redirect()->route('invoices.show', $invoice)->with('success', 'تم تحديث الفاتورة');
+        return redirect()->route('invoices.show', $invoice)->with('success', t('تم تحديث الفاتورة'));
     }
 
     public function pay(Request $r, Invoice $invoice)
@@ -85,16 +85,16 @@ class InvoiceController extends Controller
         $invoice->paid = min($invoice->total, $invoice->paid + $d['amount']);
         $invoice->method = $d['method'];
         $invoice->refreshStatus();
-        ClinicNotification::send('تم استلام دفعة', "فاتورة {$invoice->number} - ".money($d['amount']), 'success', route('invoices.show', $invoice));
+        ClinicNotification::send(t('تم استلام دفعة'), t('فاتورة')." {$invoice->number} - ".money($d['amount']), 'success', route('invoices.show', $invoice));
 
-        return back()->with('success', 'تم تسجيل الدفعة');
+        return back()->with('success', t('تم تسجيل الدفعة'));
     }
 
     public function destroy(Invoice $invoice)
     {
         $invoice->delete();
 
-        return redirect()->route('invoices.index')->with('success', 'تم حذف الفاتورة');
+        return redirect()->route('invoices.index')->with('success', t('تم حذف الفاتورة'));
     }
 
     private function lists(): array
@@ -122,7 +122,7 @@ class InvoiceController extends Controller
         $items = collect($d['items'])->filter(fn ($i) => filled($i['description'] ?? null))
             ->map(fn ($i) => ['description' => $i['description'], 'qty' => (int) ($i['qty'] ?? 1) ?: 1, 'price' => (float) ($i['price'] ?? 0)])->values()->all();
         if (! $items) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['items' => 'أضف بند واحد على الأقل']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['items' => t('أضف بند واحد على الأقل')]);
         }
 
         $subtotal = collect($items)->sum(fn ($i) => $i['qty'] * $i['price']);

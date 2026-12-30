@@ -23,7 +23,7 @@ class DoctorController extends Controller
     {
         Doctor::create($this->data($r));
 
-        return redirect()->route('doctors.index')->with('success', 'تمت إضافة الطبيب');
+        return redirect()->route('doctors.index')->with('success', t('تمت إضافة الطبيب'));
     }
 
     public function edit(Doctor $doctor)
@@ -35,14 +35,14 @@ class DoctorController extends Controller
     {
         $doctor->update($this->data($r));
 
-        return redirect()->route('doctors.index')->with('success', 'تم تحديث بيانات الطبيب');
+        return redirect()->route('doctors.index')->with('success', t('تم تحديث بيانات الطبيب'));
     }
 
     public function destroy(Doctor $doctor)
     {
         $doctor->delete();
 
-        return redirect()->route('doctors.index')->with('success', 'تم حذف الطبيب');
+        return redirect()->route('doctors.index')->with('success', t('تم حذف الطبيب'));
     }
 
     private function data(Request $r): array

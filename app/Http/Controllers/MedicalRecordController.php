@@ -27,7 +27,7 @@ class MedicalRecordController extends Controller
     {
         $m = MedicalRecord::create($this->validated($r));
 
-        return redirect()->route('records.show', $m)->with('success', 'تم حفظ التقرير الطبي');
+        return redirect()->route('records.show', $m)->with('success', t('تم حفظ التقرير الطبي'));
     }
 
     public function show(MedicalRecord $record)
@@ -46,14 +46,14 @@ class MedicalRecordController extends Controller
     {
         $record->update($this->validated($r));
 
-        return redirect()->route('records.show', $record)->with('success', 'تم تحديث التقرير');
+        return redirect()->route('records.show', $record)->with('success', t('تم تحديث التقرير'));
     }
 
     public function destroy(MedicalRecord $record)
     {
         $record->delete();
 
-        return redirect()->route('records.index')->with('success', 'تم حذف التقرير');
+        return redirect()->route('records.index')->with('success', t('تم حذف التقرير'));
     }
 
     private function lists(): array

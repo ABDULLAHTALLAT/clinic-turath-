@@ -12,10 +12,15 @@ Route::middleware(\App\Http\Middleware\SiteLocale::class)->group(function () {
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
 });
 Route::get('/lang/{locale}', function (string $locale) {
-    session(['locale' => $locale === 'en' ? 'en' : 'ar']);
+    abort_unless(array_key_exists($locale, config('languages')), 404);
+    session(['locale' => $locale]);
+    request()->user()?->forceFill(['locale' => $locale])->save();
 
     return back();
 })->name('lang');
+Route::get('/privacy', fn () => view('privacy.index'))->name('privacy');
+Route::get('/u/{token}', [\App\Http\Controllers\PatientUploadController::class, 'show'])->middleware('throttle:30,1')->name('upload.show');
+Route::post('/u/{token}', [\App\Http\Controllers\PatientUploadController::class, 'store'])->middleware('throttle:10,1')->name('upload.store');
 Route::get('/designs', [SiteController::class, 'landing'])->name('demos');
 Route::get('/clinic', [SiteController::class, 'clinic'])->name('clinic');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
@@ -57,6 +62,11 @@ Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(functi
         Route::get('/inbox', [\App\Http\Controllers\ContactController::class, 'inbox'])->name('inbox');
         Route::post('/inbox/email', [\App\Http\Controllers\ContactController::class, 'email'])->name('inbox.email');
     });
+    Route::post('/patients/{patient}/upload-link', [\App\Http\Controllers\PatientFileController::class, 'link'])->name('patients.upload-link');
+    Route::post('/patients/{patient}/files', [\App\Http\Controllers\PatientFileController::class, 'store'])->name('files.store');
+    Route::get('/files/{file}', [\App\Http\Controllers\PatientFileController::class, 'download'])->middleware('role:doctor')->name('files.download');
+    Route::delete('/files/{file}', [\App\Http\Controllers\PatientFileController::class, 'destroy'])->middleware('role:doctor')->name('files.destroy');
+    Route::get('/audit', \App\Http\Controllers\AuditController::class)->middleware('role:admin')->name('audit.index');
     Route::post('/patients/{patient}/message', [\App\Http\Controllers\MessageController::class, 'send'])->middleware('throttle:10,1')->name('patients.message');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');

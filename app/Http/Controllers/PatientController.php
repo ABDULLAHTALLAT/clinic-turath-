@@ -26,11 +26,11 @@ class PatientController extends Controller
 
     public function store(Request $r)
     {
-        $data = $r->validate($this->rules());
+        $data = $r->validate($this->rules()) + ['whatsapp_opt_out' => $r->boolean('whatsapp_opt_out')];
         $data['code'] = Patient::nextCode();
         $p = Patient::create($data);
 
-        return redirect()->route('patients.show', $p)->with('success', 'تمت إضافة المريض بنجاح');
+        return redirect()->route('patients.show', $p)->with('success', t('تمت إضافة المريض بنجاح'));
     }
 
     public function show(Patient $patient)
@@ -52,9 +52,9 @@ class PatientController extends Controller
 
     public function update(Request $r, Patient $patient)
     {
-        $patient->update($r->validate($this->rules()));
+        $patient->update($r->validate($this->rules()) + ['whatsapp_opt_out' => $r->boolean('whatsapp_opt_out')]);
 
-        return redirect()->route('patients.show', $patient)->with('success', 'تم تحديث بيانات المريض');
+        return redirect()->route('patients.show', $patient)->with('success', t('تم تحديث بيانات المريض'));
     }
 
     public function destroy(Patient $patient)
@@ -62,7 +62,7 @@ class PatientController extends Controller
         abort_unless(auth()->user()->hasRole('admin'), 403);
         $patient->delete();
 
-        return redirect()->route('patients.index')->with('success', 'تم حذف المريض');
+        return redirect()->route('patients.index')->with('success', t('تم حذف المريض'));
     }
 
     public function export()
@@ -72,9 +72,9 @@ class PatientController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF");
-            fputcsv($f, ['الكود', 'الاسم', 'النوع', 'تاريخ الميلاد', 'الهاتف', 'البريد', 'العنوان', 'فصيلة الدم']);
+            fputcsv($f, [t('الكود'), t('الاسم'), t('النوع'), t('تاريخ الميلاد'), t('الهاتف'), t('البريد'), t('العنوان'), t('فصيلة الدم')]);
             foreach ($rows as $row) {
-                fputcsv($f, [$row->code, $row->name, $row->gender === 'male' ? 'ذكر' : 'أنثى', $row->birth_date, $row->phone, $row->email, $row->address, $row->blood_type]);
+                fputcsv($f, [$row->code, $row->name, $row->gender === 'male' ? t('ذكر') : t('أنثى'), $row->birth_date, $row->phone, $row->email, $row->address, $row->blood_type]);
             }
             fclose($f);
         }, 'patients-'.date('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

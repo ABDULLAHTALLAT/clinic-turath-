@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Doctor extends Model
 {
+    use \App\Models\Concerns\Auditable;
     use \App\Models\Concerns\BelongsToClinic;
 
     protected $guarded = [];

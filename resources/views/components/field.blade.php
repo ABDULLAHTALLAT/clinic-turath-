@@ -4,7 +4,7 @@
   <label for="{{ $name }}">{{ $label }} @if($required)<b>*</b>@endif</label>
   @if($type === 'select')
     <select name="{{ $name }}" id="{{ $name }}" @required($required)>
-      <option value="">— اختر —</option>
+      <option value="">— {{ t('اختر') }} —</option>
       @foreach($options as $k => $o)<option value="{{ $k }}" @selected((string) $v === (string) $k)>{{ $o }}</option>@endforeach
     </select>
   @elseif($type === 'textarea')
