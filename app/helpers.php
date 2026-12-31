@@ -158,3 +158,18 @@ if (! function_exists('options')) {
         return collect($values)->mapWithKeys(fn ($v) => [$v => t($v)])->all();
     }
 }
+
+if (! function_exists('ui_languages')) {
+    /** لغات القائمة: اختيار المستخدم، أو اختيار مدير عيادته، وإلا كل اللغات. */
+    function ui_languages(): array
+    {
+        $all = config('languages');
+        $u = auth()->user();
+        if (! $u) {
+            return $all;
+        }
+        $codes = $u->languages ?: \App\Models\User::where('clinic_id', $u->clinic_id)->whereNotNull('languages')->orderBy('id')->first()?->languages;
+
+        return array_intersect_key($all, array_flip($codes ?: [])) ?: $all;
+    }
+}

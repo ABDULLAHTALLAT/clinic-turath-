@@ -12,7 +12,7 @@ Route::middleware(\App\Http\Middleware\SiteLocale::class)->group(function () {
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
 });
 Route::get('/lang/{locale}', function (string $locale) {
-    abort_unless(array_key_exists($locale, config('languages')), 404);
+    abort_unless(array_key_exists($locale, ui_languages()), 404);
     session(['locale' => $locale]);
     request()->user()?->forceFill(['locale' => $locale])->save();
 
@@ -21,6 +21,8 @@ Route::get('/lang/{locale}', function (string $locale) {
 Route::get('/privacy', fn () => view('privacy.index'))->name('privacy');
 Route::get('/u/{token}', [\App\Http\Controllers\PatientUploadController::class, 'show'])->middleware('throttle:30,1')->name('upload.show');
 Route::post('/u/{token}', [\App\Http\Controllers\PatientUploadController::class, 'store'])->middleware('throttle:10,1')->name('upload.store');
+Route::get('/lab/{token}', [\App\Http\Controllers\LabUploadController::class, 'show'])->middleware('throttle:30,1')->name('lab.show');
+Route::post('/lab/{token}', [\App\Http\Controllers\LabUploadController::class, 'store'])->middleware('throttle:20,1')->name('lab.store');
 Route::get('/designs', [SiteController::class, 'landing'])->name('demos');
 Route::get('/clinic', [SiteController::class, 'clinic'])->name('clinic');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
@@ -60,18 +62,27 @@ Route::middleware(['auth', \App\Http\Middleware\SiteLocale::class])->group(funct
 Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/inbox', [\App\Http\Controllers\ContactController::class, 'inbox'])->name('inbox');
+        Route::post('/inbox/{message}/reply', [\App\Http\Controllers\ContactController::class, 'reply'])->middleware('throttle:20,1')->name('inbox.reply');
         Route::post('/inbox/email', [\App\Http\Controllers\ContactController::class, 'email'])->name('inbox.email');
     });
     Route::post('/patients/{patient}/upload-link', [\App\Http\Controllers\PatientFileController::class, 'link'])->name('patients.upload-link');
     Route::post('/patients/{patient}/files', [\App\Http\Controllers\PatientFileController::class, 'store'])->name('files.store');
     Route::get('/files/{file}', [\App\Http\Controllers\PatientFileController::class, 'download'])->middleware('role:doctor')->name('files.download');
     Route::delete('/files/{file}', [\App\Http\Controllers\PatientFileController::class, 'destroy'])->middleware('role:doctor')->name('files.destroy');
+    Route::middleware('role:admin')->controller(\App\Http\Controllers\LabController::class)->group(function () {
+        Route::get('/labs', 'index')->name('labs.index');
+        Route::post('/labs', 'store')->name('labs.store');
+        Route::patch('/labs/{lab}', 'toggle')->name('labs.toggle');
+        Route::put('/labs/{lab}', 'renew')->name('labs.renew');
+    });
     Route::get('/audit', \App\Http\Controllers\AuditController::class)->middleware('role:admin')->name('audit.index');
     Route::post('/patients/{patient}/message', [\App\Http\Controllers\MessageController::class, 'send'])->middleware('throttle:10,1')->name('patients.message');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
 
     Route::get('patients/export', [PatientController::class, 'export'])->name('patients.export');
+    Route::get('patients/{patient}/calendar', [PatientController::class, 'calendar'])->name('patients.calendar');
+    Route::get('patients/{patient}/papers', [PatientController::class, 'papers'])->name('patients.papers');
     Route::resource('patients', PatientController::class);
 
     Route::resource('appointments', AppointmentController::class)->except('show');

@@ -29,11 +29,41 @@ class ContactController extends Controller
     {
         abort_unless(clinic_id() === 1, 403);
 
-        return view('company.inbox', ['items' => ContactMessage::latest()->paginate(20)]);
+        return view('company.inbox', [
+            'items' => ContactMessage::latest()->latest('id')->paginate(20)->withQueryString(),
+            'selected' => request('to') ? ContactMessage::find(request('to')) : null,
+        ]);
+    }
+
+    public function reply(Request $r, ContactMessage $message)
+    {
+        abort_unless(clinic_id() === 1, 403);
+        $d = $r->validate(['channel' => 'required|in:email,whatsapp', 'subject' => 'required|string|max:150', 'body' => 'required|string|max:3000']);
+
+        if ($d['channel'] === 'whatsapp') {
+            $n = wa_number($message->phone);
+            if (! $n) {
+                return back()->withInput()->withErrors(t('لا يوجد رقم لهذا العميل'));
+            }
+            $message->update(['replied_at' => now()]);
+
+            return redirect()->away('https://wa.me/'.$n.'?text='.rawurlencode($d['body']));
+        }
+        try {
+            \Illuminate\Support\Facades\Mail::raw($d['body'], fn ($m) => $m->to($message->email)->replyTo(setting('contact_email') ?: config('mail.from.address'))->subject($d['subject']));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->withErrors(t('تعذر إرسال البريد'));
+        }
+        $message->update(['replied_at' => now()]);
+
+        return back()->with('success', t('تم إرسال الرسالة'));
     }
 
     public function email(Request $r)
     {
+        abort_unless(clinic_id() === 1, 403);
         $data = $r->validate(['contact_email' => 'required|email']);
         Setting::updateOrCreate(['key' => 'contact_email'], ['value' => $data['contact_email']]);
         Cache::forget('clinic.settings.'.clinic_id());

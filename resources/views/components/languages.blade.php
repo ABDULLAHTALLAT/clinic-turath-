@@ -1,7 +1,15 @@
-<link href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css" rel="stylesheet">
-<div class="langs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center">
-  @foreach(config('languages') as $code => $lang)
-    @php $flag = $lang['flag'] ?? strtolower(setting('country', session('country', 'EG'))); @endphp
-    <a href="{{ route('lang', $code) }}" title="{{ $lang['name'] }}" style="display:inline-flex;gap:5px;align-items:center;padding:4px 9px;border-radius:20px;font-size:12px;border:1px solid {{ app()->getLocale() === $code ? '#3f4fa6' : '#d5dbe8' }};font-weight:{{ app()->getLocale() === $code ? 700 : 400 }}"><span class="fi fi-{{ $flag }}"></span>{{ strtoupper($code) }}</a>
-  @endforeach
-</div>
+<link href="{{ asset('vendor/flags.css') }}" rel="stylesheet">
+@php
+  $langs = ui_languages();
+  $flag = fn ($l) => $l['flag'] ?? strtolower(setting('country', session('country', 'EG')));
+  $current = config('languages.'.app()->getLocale(), config('languages.ar'));
+@endphp
+<details class="lang-dd">
+  <summary><span class="lang-title">{{ t('اللغة') }}</span><span class="lang-now"><span class="fi fi-{{ $flag($current) }}"></span>{{ $current['name'] }}</span></summary>
+  <div class="lang-menu">
+    @foreach($langs as $code => $lang)
+      <a href="{{ route('lang', $code) }}" @class(['on' => app()->getLocale() === $code])><span class="fi fi-{{ $flag($lang) }}"></span>{{ $lang['name'] }}</a>
+    @endforeach
+  </div>
+</details>
+@once<script>document.addEventListener('click', e => document.querySelectorAll('.lang-dd[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open') }))</script>@endonce

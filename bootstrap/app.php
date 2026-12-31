@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // رابط المعمل السري هو التصريح، ليقبل الرفع من أنظمة المعامل
+        $middleware->validateCsrfTokens(except: ['lab/*']);
         $middleware->web(append: [\App\Http\Middleware\SiteLocale::class]);
         $middleware->alias(['role' => \App\Http\Middleware\RoleMiddleware::class]);
         $middleware->redirectGuestsTo('/login');

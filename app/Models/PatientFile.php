@@ -21,10 +21,12 @@ class PatientFile extends Model
 
     protected $guarded = [];
 
+    public function lab() { return $this->belongsTo(Lab::class); }
+
     public function patient() { return $this->belongsTo(Patient::class)->withTrashed(); }
 
     /** يحفظ الملفات على قرص خاص غير متاح للعامة. */
-    public static function storeFor(Patient $patient, array $files, string $kind, ?int $userId = null): void
+    public static function storeFor(Patient $patient, array $files, string $kind, ?int $userId = null, ?int $labId = null): void
     {
         foreach ($files as $file) {
             $path = $file->storeAs("patient_files/{$patient->clinic_id}/{$patient->id}", Str::random(40).'.'.$file->extension(), 'local');
@@ -35,6 +37,7 @@ class PatientFile extends Model
                 'path' => $path,
                 'size' => $file->getSize(),
                 'uploaded_by' => $userId,
+                'lab_id' => $labId,
             ]);
         }
     }

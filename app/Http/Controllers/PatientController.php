@@ -13,10 +13,28 @@ class PatientController extends Controller
         $patients = Patient::query()
             ->when($q, fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('phone', 'like', "%$q%")->orWhere('code', 'like', "%$q%")))
             ->when($r->gender, fn ($x, $g) => $x->where('gender', $g))
-            ->withMax('appointments as last_visit', 'date')
+            ->withMax(['appointments as last_visit' => fn ($x) => $x->where('date', '<=', today()->toDateString())->where('status', '!=', 'cancelled')], 'date')
+            ->with(['appointments' => fn ($x) => $x->where('date', '>=', today()->toDateString())->where('status', '!=', 'cancelled')->orderBy('date')->orderBy('time')])
             ->latest('id')->paginate(12)->withQueryString();
 
         return view('patients.index', compact('patients'));
+    }
+
+    public function calendar(Request $r, Patient $patient)
+    {
+        $m = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $r->m) ? $r->m : now()->format('Y-m');
+        $month = \Carbon\Carbon::createFromFormat('Y-m-d', $m.'-01')->startOfDay();
+        $all = $patient->appointments()->with('doctor:id,name')->orderByDesc('date')->orderByDesc('time')->get();
+        $byDay = $all->sortBy('time')->groupBy(fn ($a) => substr((string) $a->date, 0, 10));
+
+        return view('patients.calendar', compact('patient', 'month', 'all', 'byDay'));
+    }
+
+    public function papers(Patient $patient)
+    {
+        $patient->load(['prescriptions' => fn ($q) => $q->latest('date'), 'files' => fn ($q) => $q->latest('id')]);
+
+        return view('patients.papers', compact('patient'));
     }
 
     public function create()

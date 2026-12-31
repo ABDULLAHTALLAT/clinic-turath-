@@ -16,11 +16,15 @@ class OtpController extends Controller
             'password' => 'required|min:8|confirmed',
             'phone' => 'required|string|max:30',
             'privacy' => 'accepted',
+            'languages' => 'required|array|min:1|max:2',
+            'languages.*' => ['distinct', \Illuminate\Validation\Rule::in(array_keys(config('languages')))],
             'country' => ['required', \Illuminate\Validation\Rule::in(array_keys(config('countries')))],
-        ]);
+        ], ['languages.max' => t('هي لغتين بس'), 'languages.required' => t('اختر لغتين')]);
         $data['password'] = Hash::make($data['password']);
         unset($data['privacy']);
-        $data['locale'] = app()->getLocale();
+        $data['languages'] = array_values($data['languages']);
+        $data['locale'] = in_array(app()->getLocale(), $data['languages'], true) ? app()->getLocale() : $data['languages'][0];
+        session(['locale' => $data['locale']]);
         session(['country' => $data['country']]);
 
         return $this->send($r, $data);

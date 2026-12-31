@@ -8,6 +8,7 @@
     <x-field name="email" :label="t('البريد الإلكتروني')" type="email" :value="$user->email" required />
     <x-field name="phone" :label="t('الهاتف')" :value="$user->phone" span="2" />
   </div>
+  <div class="mt"><x-pick-languages :selected="old('languages', $user->languages ?? [])" /></div>
   <div class="card-head mt"><h3><i class="bi bi-key-fill"></i> {{ t('تغيير كلمة المرور') }}</h3></div>
   <div class="form-grid">
     <x-field name="current_password" :label="t('كلمة المرور الحالية')" type="password" span="2" />

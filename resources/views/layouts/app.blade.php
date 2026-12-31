@@ -6,11 +6,10 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', t('لوحة التحكم')) — {{ setting('clinic_name', config('app.name')) }}</title>
 <link rel="icon" href="{{ asset('images/icon.png') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
 <link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
+<link href="{{ asset('css/ui.css') }}?v=2" rel="stylesheet">
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'</script>
 </head>
 <body>
@@ -23,6 +22,7 @@ $nav = [
   ['records.index', t('التقارير الطبية'), 'bi-clipboard2-pulse-fill', 'records*', 'doctor'],
   ['prescriptions.index', t('الوصفات الطبية'), 'bi-capsule-pill', 'prescriptions*', 'doctor'],
   ['invoices.index', t('الفواتير'), 'bi-receipt-cutoff', 'invoices*', 'receptionist'],
+  ['labs.index', t('المعامل'), 'bi-droplet-half', 'labs*', 'admin'],
   ['inventory.index', t('المخزون'), 'bi-box-seam-fill', 'inventory*', null],
   ['supply.index', t('طلب أدوات'), 'bi-heart-pulse-fill', 'supply*', null],
   ['doctors.index', t('الأطباء'), 'bi-person-badge-fill', 'doctors*', 'admin'],

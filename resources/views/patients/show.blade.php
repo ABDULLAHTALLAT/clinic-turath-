@@ -6,7 +6,8 @@
   <a class="btn" href="{{ route('appointments.create', ['patient_id'=>$patient->id]) }}"><i class="bi bi-calendar-plus"></i> {{ t('موعد') }}</a>
   @if($u->hasRole('doctor'))<a class="btn" href="{{ route('records.create', ['patient_id'=>$patient->id]) }}"><i class="bi bi-clipboard2-plus"></i> {{ t('تقرير') }}</a><a class="btn" href="{{ route('prescriptions.create', ['patient_id'=>$patient->id]) }}"><i class="bi bi-capsule"></i> {{ t('وصفة') }}</a>@endif
   @if($u->hasRole('receptionist'))<a class="btn" href="{{ route('invoices.create', ['patient_id'=>$patient->id]) }}"><i class="bi bi-receipt"></i> {{ t('فاتورة') }}</a>@endif
-  <a class="btn primary" href="{{ route('patients.edit', $patient) }}"><i class="bi bi-pencil-square"></i> {{ t('تعديل') }}</a></div></div>
+  <a class="btn primary" href="{{ route('patients.edit', $patient) }}"><i class="bi bi-pencil-square"></i> {{ t('تعديل') }}</a>
+  @if($u->hasRole('admin'))<form method="POST" action="{{ route('patients.destroy', $patient) }}" data-confirm="{{ t('أرشفة المريض؟ سجلاته وفواتيره تظل محفوظة.') }}" style="display:inline">@csrf @method('DELETE')<button class="btn danger"><i class="bi bi-trash"></i> {{ t('حذف') }}</button></form>@endif</div></div>
 
 <form class="card" method="post" action="{{ route('patients.message', $patient) }}" target="_self" style="margin-bottom:16px">@csrf
   <textarea name="message" rows="2" required placeholder="{{ t('اكتب رسالة للمريض') }}" style="width:100%">{{ $waText }}</textarea>
@@ -49,7 +50,7 @@
           <select name="kind">@foreach(\App\Models\PatientFile::KINDS as $k => $l)<option value="{{ $k }}">{{ t($l) }}</option>@endforeach</select>
           <input type="file" name="files[]" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp"><button class="btn">{{ t('رفع') }}</button></form>
         @if($patient->files->isEmpty())<div class="empty"><i class="bi bi-file-earmark-medical"></i>{{ t('لا توجد ملفات') }}</div>@else<div class="table-wrap"><table><thead><tr><th>{{ t('التاريخ') }}</th><th>{{ t('النوع') }}</th><th>{{ t('الملف') }}</th><th>{{ t('بواسطة') }}</th><th></th></tr></thead><tbody>
-        @foreach($patient->files->sortByDesc('id') as $f)<tr><td>{{ fdate($f->created_at) }}</td><td>{{ t(\App\Models\PatientFile::KINDS[$f->kind] ?? '') }}</td><td>{{ $f->original_name }}</td><td>{{ $f->uploaded_by ? t('العيادة') : t('المريض') }}</td>
+        @foreach($patient->files->sortByDesc('id') as $f)<tr><td>{{ fdate($f->created_at) }}</td><td>{{ t(\App\Models\PatientFile::KINDS[$f->kind] ?? '') }}</td><td>{{ $f->original_name }}</td><td>{{ $f->lab?->name ?? ($f->uploaded_by ? t('العيادة') : t('المريض')) }}</td>
           <td>@if($u->hasRole('doctor'))<div class="btn-row"><a class="btn sm" href="{{ route('files.download', $f) }}">{{ t('تنزيل') }}</a><form method="post" action="{{ route('files.destroy', $f) }}" data-confirm="{{ t('حذف الملف؟') }}">@csrf @method('DELETE')<button class="btn ico sm danger"><i class="bi bi-trash"></i></button></form></div>@endif</td></tr>@endforeach</tbody></table></div>@endif
       </div>
       @if($u->hasRole('receptionist'))
