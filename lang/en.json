@@ -678,5 +678,10 @@
  "التالي": "Next",
  "الموعد القادم": "Next appointment",
  "اتصال": "Call",
- "الروشتات والتحاليل والأشعة": "Prescriptions, tests and scans"
+ "الروشتات والتحاليل والأشعة": "Prescriptions, tests and scans",
+ "الملغاة": "Cancelled",
+ "السابقة": "Past",
+ "كل الحجوزات": "All bookings",
+ "حجوزات يوم": "Bookings on",
+ "اليوم": "Today"
 }

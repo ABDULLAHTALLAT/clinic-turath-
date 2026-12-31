@@ -678,5 +678,10 @@
  "التالي": "Suivant",
  "الموعد القادم": "Prochain rendez-vous",
  "اتصال": "Appeler",
- "الروشتات والتحاليل والأشعة": "Ordonnances, analyses et radios"
+ "الروشتات والتحاليل والأشعة": "Ordonnances, analyses et radios",
+ "الملغاة": "Annulés",
+ "السابقة": "Passés",
+ "كل الحجوزات": "Tous les rendez-vous",
+ "حجوزات يوم": "Rendez-vous du",
+ "اليوم": "Aujourd'hui"
 }

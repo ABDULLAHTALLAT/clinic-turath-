@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ asset('images/icon.png') }}">
 <link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
 <link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
-<link href="{{ asset('css/ui.css') }}?v=2" rel="stylesheet">
+<link href="{{ asset('css/ui.css') }}?v=3" rel="stylesheet">
 </head>
 <body class="login-body">
 <div class="login">

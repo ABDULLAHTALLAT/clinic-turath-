@@ -70,3 +70,18 @@ fieldset.pick{border:0;padding:0;margin:0 0 14px;min-width:0}
 
 .p-search{flex-wrap:wrap}
 @media(max-width:600px){.p-search .input{flex:1 0 100%!important;width:100%}.p-search select,.p-search .btn{flex:1}}
+
+/* تقويم المواعيد */
+.cal-pick a{min-height:74px;border-radius:12px;background:var(--soft,#f3f5fb);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;min-width:0}
+.cal-pick a:hover{border-color:#aab3e0}
+.cal-pick a.has{background:#dff3e8;color:#14532d}
+.cal-pick a.today span{background:#3f4fa6;color:#fff;border-radius:20px;padding:0 8px}
+.cal-pick a.sel{border-color:#3f4fa6;box-shadow:0 0 0 3px rgba(63,79,166,.18)}
+.cal-pick .n{font-size:12px;font-weight:700;background:#168a52;color:#fff;border-radius:20px;min-width:22px;padding:0 6px;line-height:20px}
+.cal-pick .n.off{background:#dc2626}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.counts a{background:var(--card,#fff);border-radius:16px;padding:14px 6px;text-align:center;box-shadow:0 6px 22px rgba(43,56,134,.10);border:2px solid transparent}
+.counts a.on{border-color:#3f4fa6}
+.counts b{display:block;font-size:28px;line-height:1.2}.counts span{font-size:13px;font-weight:700}
+.counts .c-past b{color:#64748b}.counts .c-upcoming b{color:#168a52}.counts .c-cancelled b{color:#dc2626}
+@media(max-width:600px){.counts{grid-template-columns:1fr 1fr}.cal{gap:3px}.cal b{font-size:10px}.cal-pick a{min-height:62px}}

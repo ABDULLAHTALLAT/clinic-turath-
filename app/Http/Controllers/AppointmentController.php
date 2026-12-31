@@ -8,24 +8,33 @@ use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
 {
+    /** تقويم شهري، وتحته حجوزات اليوم المختار مقسمة: سابقة، قادمة، ملغاة. */
     public function index(Request $r)
     {
-        $today = today()->toDateString();
-        $scope = $r->get('scope', $r->date ? 'all' : 'today');
+        $date = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) $r->date, $p) && checkdate((int) $p[2], (int) $p[3], (int) $p[1]) ? $r->date : today()->toDateString();
+        $month = \Carbon\Carbon::parse($date)->startOfMonth();
+        $search = trim((string) $r->q);
+        $base = fn () => Appointment::query()->when($r->doctor_id, fn ($q, $d) => $q->where('doctor_id', $d));
 
-        $appointments = Appointment::with(['patient:id,name,code,phone', 'doctor:id,name', 'invoice:id,appointment_id'])
-            ->when($scope === 'today', fn ($q) => $q->where('date', $today))
-            ->when($scope === 'upcoming', fn ($q) => $q->where('date', '>=', $today)->whereIn('status', ['pending', 'confirmed', 'waiting']))
-            ->when($r->date, fn ($q, $d) => $q->where('date', $d))
-            ->when($r->status, fn ($q, $s) => $q->where('status', $s))
-            ->when($r->doctor_id, fn ($q, $d) => $q->where('doctor_id', $d))
-            ->when($r->q, fn ($q, $s) => $q->whereHas('patient', fn ($p) => $p->where('name', 'like', "%$s%")->orWhere('phone', 'like', "%$s%")))
-            ->orderBy('date', $scope === 'upcoming' ? 'asc' : 'desc')->orderBy('time')
-            ->paginate(15)->withQueryString();
+        $days = $base()->whereDate('date', '>=', $month->toDateString())->whereDate('date', '<=', $month->copy()->endOfMonth()->toDateString())
+            ->get(['id', 'date', 'status'])->groupBy(fn ($a) => substr((string) $a->date, 0, 10));
 
+        $all = $base()->with(['patient:id,name,code,phone', 'doctor:id,name', 'invoice:id,appointment_id'])
+            ->when($search !== '', fn ($q) => $q->whereHas('patient', fn ($p) => $p->where('name', 'like', "%$search%")->orWhere('phone', 'like', "%$search%"))->latest('date')->limit(100),
+                fn ($q) => $q->whereDate('date', $date))
+            ->orderBy('time')->get();
+
+        $now = now()->format('Y-m-d H:i');
+        $groups = $all->groupBy(fn ($a) => match (true) {
+            $a->status === 'cancelled' => 'cancelled',
+            substr((string) $a->date, 0, 10).' '.substr((string) $a->time, 0, 5) < $now => 'past',
+            default => 'upcoming',
+        });
+        $show = in_array($r->show, ['past', 'upcoming', 'cancelled'], true) ? $r->show : null;
+        $appointments = $show ? $groups->get($show, collect()) : $all;
         $doctors = Doctor::orderBy('name')->pluck('name', 'id');
 
-        return view('appointments.index', compact('appointments', 'doctors', 'scope'));
+        return view('appointments.index', compact('appointments', 'all', 'groups', 'show', 'days', 'date', 'month', 'search', 'doctors'));
     }
 
     public function create(Request $r)
@@ -42,7 +51,7 @@ class AppointmentController extends Controller
         $a->load('patient:id,name');
         ClinicNotification::send(t('موعد جديد'), t('تم حجز موعد للمريض :name يوم :date الساعة :time', ['name' => $a->patient->name, 'date' => fdate($a->date), 'time' => ftime($a->time)]), 'success', route('appointments.index', ['date' => $a->date]));
 
-        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', t('تم حجز الموعد بنجاح'));
+        return redirect()->route('appointments.index', ['date' => substr((string) $a->date, 0, 10)])->with('success', t('تم حجز الموعد بنجاح'));
     }
 
     public function edit(Appointment $appointment)
@@ -56,7 +65,7 @@ class AppointmentController extends Controller
         $data['time'] = substr($data['time'], 0, 5);
         $appointment->update($data);
 
-        return redirect()->route('appointments.index', ['scope' => 'all'])->with('success', t('تم تحديث الموعد'));
+        return redirect()->route('appointments.index', ['date' => substr((string) $appointment->date, 0, 10)])->with('success', t('تم تحديث الموعد'));
     }
 
     public function status(Request $r, Appointment $appointment)
