@@ -85,3 +85,12 @@ fieldset.pick{border:0;padding:0;margin:0 0 14px;min-width:0}
 .counts b{display:block;font-size:28px;line-height:1.2}.counts span{font-size:13px;font-weight:700}
 .counts .c-past b{color:#64748b}.counts .c-upcoming b{color:#168a52}.counts .c-cancelled b{color:#dc2626}
 @media(max-width:600px){.counts{grid-template-columns:1fr 1fr}.cal{gap:3px}.cal b{font-size:10px}.cal-pick a{min-height:62px}}
+
+/* الجزء الأزرق: اللوجو ثم صورة المرضى */
+.login-art{position:sticky;top:0;height:100vh;padding:36px;align-items:center;text-align:center;gap:16px}
+.login-art img.art-logo{width:220px;max-width:70%}
+.login-art img.art-people{width:100%;max-width:600px;min-height:0;flex:1 1 0;object-fit:contain}
+.login-art p{margin-inline:auto}
+@media(max-width:900px){.login-art{display:flex;position:relative;height:auto;order:-1;padding:18px;gap:10px}.login-art img.art-logo{width:160px}.login-art img.art-people{flex:none;height:170px}.login-art>div,.login-art small{display:none}}
+@media(max-width:900px){.login{grid-template-columns:minmax(0,1fr)}.login>*{min-width:0}.login-art img.art-people{width:100%}}
+@media(max-width:900px){.login-card .auth-top{justify-content:flex-end}.login-card .auth-top .logo{display:none}}
