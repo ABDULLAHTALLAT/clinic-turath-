@@ -42,7 +42,11 @@ class PatientController extends Controller
             'invoices' => fn ($q) => $q->latest('date')->limit(15),
         ]);
 
-        return view('patients.show', compact('patient'));
+        // نص الرسالة الجاهزة: أقرب موعد قادم غير ملغي
+        $next = $patient->appointments()->where('date', '>=', today()->toDateString())->where('status', '!=', 'cancelled')->orderBy('date')->orderBy('time')->first();
+        $waText = $next ? t('أهلاً ').$patient->name.t('، موعدك في ').setting('clinic_name').t(' يوم ').\Carbon\Carbon::parse($next->date)->format('Y-m-d').t(' الساعة ').substr((string) $next->time, 0, 5) : '';
+
+        return view('patients.show', compact('patient', 'waText'));
     }
 
     public function edit(Patient $patient)
