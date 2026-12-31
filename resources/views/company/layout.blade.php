@@ -5,7 +5,7 @@
 <title>Turath Med — @yield('title')</title>
 <link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
 <link href="{{ asset('css/company.css') }}" rel="stylesheet">
-<link href="{{ asset('css/ui.css') }}?v=3" rel="stylesheet">
+<link href="{{ asset('css/ui.css') }}?v=5" rel="stylesheet">
 </head>
 <body>
 @include('company.header')

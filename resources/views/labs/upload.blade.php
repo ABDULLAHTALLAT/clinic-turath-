@@ -5,7 +5,7 @@
 <title>{{ t('رفع نتيجة تحليل') }}</title>
 <link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
 <link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
-<link href="{{ asset('css/ui.css') }}?v=3" rel="stylesheet">
+<link href="{{ asset('css/ui.css') }}?v=5" rel="stylesheet">
 </head>
 <body class="login-body">
 <div class="login-form" style="min-height:100vh">

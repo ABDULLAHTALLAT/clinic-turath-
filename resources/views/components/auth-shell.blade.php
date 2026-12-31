@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ asset('images/icon.png') }}">
 <link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
 <link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
-<link href="{{ asset('css/ui.css') }}?v=4" rel="stylesheet">
+<link href="{{ asset('css/ui.css') }}?v=5" rel="stylesheet">
 </head>
 <body class="login-body">
 <div class="login">
@@ -23,7 +23,7 @@
 
   <section class="login-art">
     <img class="art-logo" src="{{ asset('images/logo-light.png') }}" alt="Turath Med">
-    <img class="art-people" src="{{ asset('images/patients.svg') }}" alt="">
+    <img class="art-people" src="{{ asset('images/auth-doctor.jpg') }}" alt="">
     <div>
       <h1>{{ t('إدارة عيادتك') }}<br>{{ t('بذكاء وسهولة') }}</h1>
       <p>{{ t('مرضى، مواعيد، وصفات طبية، فواتير ومخزون — كل شيء في مكان واحد وبسرعة عالية.') }}</p>
