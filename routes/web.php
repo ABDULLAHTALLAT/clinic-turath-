@@ -27,6 +27,7 @@ Route::get('/designs', [SiteController::class, 'landing'])->name('demos');
 Route::get('/clinic', [SiteController::class, 'clinic'])->name('clinic');
 Route::get('/demo/{specialty}/{layout}', [SiteController::class, 'preview'])->name('site.preview');
 Route::get('/c/{slug}', [SiteController::class, 'show'])->name('site.show');
+Route::get('/c/{slug}/slots', [SiteController::class, 'slots'])->middleware('throttle:60,1')->name('site.slots');
 Route::post('/c/{slug}/book', [SiteController::class, 'book'])->middleware('throttle:5,1')->name('site.book');
 Route::get('/t/{id}', [SiteController::class, 'template'])->name('site.template');
 
@@ -50,6 +51,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::middleware('role:doctor')->group(function () {
+        Route::get('/booking-settings', [\App\Http\Controllers\BookingSettingController::class, 'edit'])->name('booking.edit');
+        Route::post('/booking-settings', [\App\Http\Controllers\BookingSettingController::class, 'update'])->name('booking.update');
+    });
     Route::get('/my-site', [SiteController::class, 'my'])->name('site.my');
     Route::post('/my-site', [SiteController::class, 'save'])->name('site.save');
 });
@@ -85,6 +90,7 @@ Route::middleware(['auth', \App\Http\Middleware\StaffOnly::class])->group(functi
     Route::get('patients/{patient}/papers', [PatientController::class, 'papers'])->name('patients.papers');
     Route::resource('patients', PatientController::class);
 
+    Route::get('appointments-slots', [AppointmentController::class, 'slots'])->name('appointments.slots');
     Route::resource('appointments', AppointmentController::class)->except('show');
     Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
 

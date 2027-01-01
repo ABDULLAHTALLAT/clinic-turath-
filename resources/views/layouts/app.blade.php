@@ -22,6 +22,7 @@ $nav = [
   ['records.index', t('التقارير الطبية'), 'bi-clipboard2-pulse-fill', 'records*', 'doctor'],
   ['prescriptions.index', t('الوصفات الطبية'), 'bi-capsule-pill', 'prescriptions*', 'doctor'],
   ['invoices.index', t('الفواتير'), 'bi-receipt-cutoff', 'invoices*', 'receptionist'],
+  ['booking.edit', t('إعدادات الحجز'), 'bi-clock', 'booking*', 'doctor'],
   ['labs.index', t('المعامل'), 'bi-droplet-half', 'labs*', 'admin'],
   ['inventory.index', t('المخزون'), 'bi-box-seam-fill', 'inventory*', null],
   ['supply.index', t('طلب أدوات'), 'bi-heart-pulse-fill', 'supply*', null],

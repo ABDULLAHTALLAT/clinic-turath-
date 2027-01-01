@@ -15,6 +15,27 @@
     <div class="field"></div>
     <x-field name="notes" :label="t('ملاحظات')" type="textarea" :value="$appointment->notes" span="2" />
   </div>
+  <div id="staff-clock" style="margin:8px 0 16px"></div>
   <div class="form-actions"><a class="btn" href="{{ route('appointments.index') }}">{{ t('إلغاء') }}</a><button class="btn primary"><i class="bi bi-check2-circle"></i> {{ t('حفظ الموعد') }}</button></div>
 </form>
 @endsection
+@push('scripts')
+<link rel="stylesheet" href="{{ asset('css/clock.css') }}?v=1">
+<script src="{{ asset('js/clock.js') }}?v=1"></script>
+<script>
+(() => {
+  const box = document.getElementById('staff-clock'), date = document.querySelector('[name=date]'), time = document.querySelector('[name=time]');
+  const url = @js(route('appointments.slots')), L = @js(['am' => t('صباحاً'), 'pm' => t('مساءً'), 'pick' => t('اختر الساعة'), 'none' => t('لا توجد مواعيد متاحة في هذا اليوم')]);
+  date.min = @js(today()->toDateString()); date.max = @js(\App\Support\Booking::lastDay()->toDateString());
+  @if($appointment->exists) date.removeAttribute('min'); @endif
+  let asked = 0;
+  async function load() {
+    box.replaceChildren(); box.className = '';
+    if (!date.value) return;
+    const me = ++asked, r = await fetch(url + '?date=' + date.value, { headers: { Accept: 'application/json' } });
+    if (r.ok && me === asked) TmClock(box, (await r.json()).slots, t => time.value = t, L);
+  }
+  date.addEventListener('change', load); load();
+})();
+</script>
+@endpush

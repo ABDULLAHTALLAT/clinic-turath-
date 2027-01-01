@@ -37,6 +37,13 @@ class AppointmentController extends Controller
         return view('appointments.index', compact('appointments', 'all', 'groups', 'show', 'days', 'date', 'month', 'search', 'doctors'));
     }
 
+    public function slots(Request $r)
+    {
+        $date = $r->validate(['date' => 'required|date_format:Y-m-d'])['date'];
+
+        return response()->json(['slots' => \App\Support\Booking::slots($date)]);
+    }
+
     public function create(Request $r)
     {
         $a = new Appointment(['date' => $r->date ?: today()->toDateString(), 'status' => 'confirmed', 'type' => t('كشف'), 'patient_id' => $r->patient_id]);
@@ -100,7 +107,8 @@ class AppointmentController extends Controller
         $d = $r->validate([
             'patient_id' => ['required', \Illuminate\Validation\Rule::exists('patients', 'id')->where('clinic_id', clinic_id())],
             'doctor_id' => ['required', \Illuminate\Validation\Rule::exists('doctors', 'id')->where('clinic_id', clinic_id())],
-            'date' => 'required|date',
+            // موعد جديد أو تغيير تاريخه: من اليوم حتى نهاية الشهرين القادمين
+            'date' => ['required', 'date', ...($current && substr((string) $current->date, 0, 10) === $r->date ? [] : ['after_or_equal:today', 'before_or_equal:'.\App\Support\Booking::lastDay()->toDateString()])],
             'time' => 'required',
             'type' => 'required|string|max:50',
             'status' => 'required|in:'.implode(',', array_keys(config('clinic.status'))),
