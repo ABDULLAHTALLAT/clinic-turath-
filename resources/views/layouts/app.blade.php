@@ -10,6 +10,7 @@
 <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
 <link href="{{ asset('css/app.css') }}?v=9" rel="stylesheet">
 <link href="{{ asset('css/ui.css') }}?v=5" rel="stylesheet">
+<link href="{{ asset('css/responsive.css') }}?v=1" rel="stylesheet">
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'</script>
 </head>
 <body>
@@ -95,7 +96,7 @@ $nav = [
 </div>
 @php $i18n = ['appointments' => t('موعد'), 'revenue' => t('الإيرادات'), 'days' => t('المواعيد')]; @endphp
 <script>window.I18N = {{ \Illuminate\Support\Js::from($i18n) }};</script>
-<script src="{{ asset('js/app.js') }}?v=3"></script>
+<script src="{{ asset('js/app.js') }}?v=4"></script>
 <script>(function(){var b=document.querySelector('[data-theme-toggle]');if(b&&document.documentElement.dataset.theme==='dark')b.innerHTML='<i class="bi bi-sun-fill"></i>'})()</script>
 @stack('scripts')
 </body>

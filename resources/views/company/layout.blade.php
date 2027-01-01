@@ -6,6 +6,7 @@
 <link href="{{ asset('vendor/fonts.css') }}" rel="stylesheet">
 <link href="{{ asset('css/company.css') }}" rel="stylesheet">
 <link href="{{ asset('css/ui.css') }}?v=5" rel="stylesheet">
+<link href="{{ asset('css/responsive.css') }}?v=1" rel="stylesheet">
 </head>
 <body>
 @include('company.header')

@@ -14,7 +14,7 @@
   <button class="btn primary" name="channel" value="whatsapp" formtarget="_blank">{{ t('واتساب') }}</button>
   <button class="btn" name="channel" value="email">{{ t('إيميل') }}</button>
 </form>
-<div class="grid" style="grid-template-columns:340px 1fr;align-items:start">
+<div class="grid split-side" style="--side:340px">
   <div class="stack">
     @php $last = \App\Models\AuditLog::where('subject', 'Patient')->where('subject_id', $patient->id)->latest('id')->first(); @endphp
     @if($last)<div class="muted sm">{{ t('آخر تعديل بواسطة') }}: {{ $last->user_name ?? t('المريض / الموقع') }} — <span class="ltr">{{ $last->created_at->format('Y/m/d H:i') }}</span></div>@endif
@@ -60,5 +60,4 @@
     </div>
   </div>
 </div>
-<style>@media(max-width:1000px){.content .grid[style*="340px"]{grid-template-columns:1fr!important}}</style>
 @endsection

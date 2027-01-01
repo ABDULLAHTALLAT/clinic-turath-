@@ -3,7 +3,7 @@
 @section('content')
 @php $isAdmin = auth()->user()->hasRole('admin'); @endphp
 <div class="page-head"><div><h1>{{ t('طلب أدوات') }}</h1><p class="muted">{{ t('اطلب مستلزمات جديدة من المخزون أو من خارجه وتابع حالة الطلب') }}</p></div></div>
-<div class="grid" style="grid-template-columns:360px 1fr;align-items:start">
+<div class="grid split-side" style="--side:360px">
   <form class="card" method="POST" action="{{ route('supply.store') }}">@csrf
     <div class="card-head"><h3><i class="bi bi-cart-plus-fill"></i> {{ t('طلب جديد') }}</h3></div>
     <div class="form-grid" style="grid-template-columns:1fr">
@@ -30,5 +30,4 @@
     </tbody></table></div>{{ $requests->links() }}@endif
   </div>
 </div>
-<style>@media(max-width:1000px){.content .grid[style*="360px"]{grid-template-columns:1fr!important}}</style>
 @endsection

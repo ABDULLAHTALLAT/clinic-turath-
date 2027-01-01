@@ -21,6 +21,14 @@
     if (dd && e.target.closest('[data-dd]')) dd.classList.toggle('open');
   });
 
+  /* tables become cards on small screens: each cell carries its column title */
+  $$('.table-wrap table, .sheet table').forEach(table => {
+    const heads = $$('thead th', table).map(th => th.textContent.trim());
+    if (!heads.length) return;
+    table.classList.add('stack-sm');
+    $$('tbody tr', table).forEach(tr => [...tr.children].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = heads[i] || ''; }));
+  });
+
   /* confirm */
   document.addEventListener('submit', e => {
     const m = e.target.dataset.confirm;

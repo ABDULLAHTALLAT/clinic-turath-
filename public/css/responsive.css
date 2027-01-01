@@ -1,0 +1,84 @@
+/* تجاوب كل الشاشات: موبايل، تابلت، كمبيوتر. يُحمَّل بعد باقي الملفات */
+
+/* ولا عنصر يوسّع الشبكة أكبر من الشاشة */
+.grid>*,.form-grid>*,.stack>*,.row-item>*,.dash>*,.main,.content{min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tabs-nav{flex-wrap:wrap}
+.row-item input,.row-item select{width:100%;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line)}
+.row-rx{grid-template-columns:2fr 1fr 1.2fr 1fr 1.4fr 38px}
+.split-side{grid-template-columns:var(--side) minmax(0,1fr);align-items:start}
+.kv dd,td,.n-row span,.profile-head>div{overflow-wrap:anywhere}
+input[type=file]{max-width:100%}
+img,svg,video{max-width:100%}
+
+@media(max-width:1200px){
+  .split-side{grid-template-columns:minmax(0,1fr)}
+  .row-rx,.row-inv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row-rx>*:first-child,.row-inv>*:first-child{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .g2,.g3,.form-grid{grid-template-columns:minmax(0,1fr)}
+  .side{grid-template-columns:minmax(0,1fr)}
+
+  /* الشريط العلوي صف واحد ثم البحث */
+  .topbar{flex-wrap:wrap;gap:10px;padding:12px 14px 6px}
+  .topbar .user-chip b{display:none}
+  .topbar .search{order:9;flex-basis:100%}
+}
+@media(max-width:600px){
+  .content{padding:6px 12px 24px}
+  .card{padding:16px}
+  .dash-table{padding:0}
+  .page-head{align-items:stretch;flex-direction:column;gap:12px;margin:6px 0 16px}
+  .page-head>div:empty{display:none}
+  .page-head .actions{width:100%}
+  .page-head .actions>*{flex:1 1 130px;justify-content:center}
+  .page-head>.btn{justify-content:center}
+  .page-head .actions form .btn{width:100%;justify-content:center}
+  .toolbar .input,.toolbar select,.toolbar input[type=file]{flex:1 1 100%;width:100%;min-width:0!important}
+  .toolbar .btn{flex:1;justify-content:center}
+  .form-actions{flex-wrap:wrap}
+  .form-actions>*{flex:1;justify-content:center}
+  .tabs-nav{width:100%;flex-wrap:wrap}
+  .tabs-nav a,.tabs-nav button{flex:1 1 auto;padding:8px 10px}
+  .kv{grid-template-columns:minmax(0,110px) minmax(0,1fr)!important}
+}
+
+/* الجداول على الموبايل: كل صف كارت وكل خانة باسمها */
+@media screen and (max-width:700px){
+  .table-wrap:has(table.stack-sm){overflow:visible;border:0}
+  table.stack-sm,table.stack-sm tbody,table.stack-sm tr,table.stack-sm td{display:block;width:100%;min-width:0!important}
+  table.stack-sm{background:transparent}
+  table.stack-sm thead{display:none}
+  table.stack-sm tr{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:6px 14px}
+  table.stack-sm td{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:9px 0;border:0;border-bottom:1px dashed var(--line);text-align:start}
+  table.stack-sm td:last-child{border-bottom:0}
+  table.stack-sm td:empty{display:none}
+  table.stack-sm td[data-label]:not([data-label=""])::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:700}
+  table.stack-sm tbody tr:hover td{background:transparent}
+  .dash-table table.stack-sm tr{margin:10px;width:auto}
+  .sheet{padding:18px 14px}
+  .sheet-head{flex-direction:column;gap:12px;text-align:center}
+  .sign{gap:16px}
+  .sign div{min-width:0;flex:1}
+}
+
+/* هيدر موقع الشركة على الموبايل: لوجو وزر قائمة */
+.nav-burger{display:none}
+@media(max-width:800px){
+  header nav{gap:10px;padding:12px 0}
+  header nav>a img{width:150px}
+  .nav-burger{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #cddcd6;border-radius:12px;background:#fff;cursor:pointer}
+  .nav-burger span,.nav-burger span::before,.nav-burger span::after{display:block;width:20px;height:2px;border-radius:2px;background:#1d2f4a;content:""}
+  .nav-burger span{position:relative}
+  .nav-burger span::before{position:absolute;top:-6px}
+  .nav-burger span::after{position:absolute;top:6px}
+  header .links{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:4px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 14px 40px #1d2f4a1a}
+  header nav.open .links{display:flex}
+  header .links>a{padding:10px 12px;border-radius:10px;text-align:center}
+  header .links .lang-dd{align-self:center}
+  header .links .lang-menu{position:static;margin-top:6px}
+  .two{padding:24px 0;gap:24px}
+}
